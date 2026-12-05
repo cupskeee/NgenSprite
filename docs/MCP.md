@@ -49,6 +49,13 @@ The MCP server can only reach workspace assets by id. It does not expose filesys
 execution, package installation, engine removal or asset deletion. Prompts and images that an MCP
 client sends to *its own* model provider follow that client's configuration, not NgenSprite's.
 
+## Known issues
+
+* **Windows: MCP over Streamable HTTP.** In GitHub's Windows CI, a `generate` tool call over HTTP gets
+  no response (the client times out), while the same calls over **stdio work on Windows**. HTTP works
+  on macOS and Linux. Not yet diagnosed (no Windows machine available). On Windows, use the stdio
+  transport. The test is marked `xfail` on Windows and reports automatically once it passes.
+
 ## Verified clients
 
 The official Python MCP SDK client (2.x) was tested over both transports, as automated tests plus
