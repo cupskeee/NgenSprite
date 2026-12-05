@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { REPO_URL } from '../lib/util';
 
-const INSTALL_UNIX = `curl -fsSL <repository>/scripts/install.sh | sh   # or clone and run scripts/install.sh
+const INSTALL_UNIX = `git clone ${REPO_URL ?? '<repository-url>'} ngensprite && cd ngensprite
+scripts/install.sh
 ngensprite serve --open`;
 
 /** Entry page of the static website: Local Engine / No Local Engine / Self-Hosted (spec §1, §4). */
