@@ -1,0 +1,37 @@
+{
+  "id": "blender-animation",
+  "name": "Blender / video-model directional sprites",
+  "version": "0.0.0",
+  "adapter": null,
+  "role": "Directional sprites and animation from 3D or video models",
+  "qualification": "deferred",
+  "status": "deferred",
+  "profiles": [],
+  "runtime": {
+    "python_extras": []
+  },
+  "platforms": {
+    "os": [],
+    "backends": []
+  },
+  "asset_types": [
+    "animation"
+  ],
+  "resolutions": {
+    "native": false,
+    "min": 0,
+    "max": 0,
+    "sizes": []
+  },
+  "features": {},
+  "defaults": {},
+  "variants": [],
+  "sources": [],
+  "files": [],
+  "download_size": 0,
+  "licenses": [],
+  "known_limitations": [
+    "Deferred by the specification (\u00a76). Procedural animation strips are available through the procedural engine."
+  ],
+  "schema_version": 1
+}

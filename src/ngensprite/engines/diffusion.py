@@ -1,0 +1,283 @@
+"""Diffusers-based adapters: SD 1.5, SDXL, FLUX.2 [klein] 4B and Z-Image Turbo, each with a
+pixel-art LoRA. They generate at a working resolution that is an integer multiple of the requested
+logical grid; the pixel pipeline then reconstructs the grid."""
+
+from __future__ import annotations
+
+import math
+import time
+from typing import Any
+
+import numpy as np
+
+from ..pixel.io import load_rgba
+from .base import Cancelled, EngineAdapter, EngineContext, EngineError, EngineTask, RawOutput, Unsupported
+from .torch_utils import MemoryTracker, empty_cache, map_errors
+
+TYPE_HINTS = {
+    "sprite": "game sprite", "character": "full body game character sprite, front view",
+    "object": "game object sprite", "item": "inventory item icon", "icon": "game icon",
+    "tile": "seamless tileable texture, top-down", "environment": "game background scene, wide landscape",
+}
+
+
+class DiffusersAdapter(EngineAdapter):
+    pipeline_cls: str = ""
+    lora_file: str = ""
+    vae_subdir: str | None = None
+    supports_negative = True
+    loop_variants = True
+
+    def __init__(self, manifest: Any) -> None:
+        super().__init__(manifest)
+        self.pipe: Any = None
+        self.device = "cpu"
+        self.dtype: Any = None
+        self._img2img: Any = None
+
+    # ------------------------------------------------------------------ translate
+    def working_size(self, w: int, h: int) -> tuple[int, int]:
+        working = int(self.manifest.resolutions.get("working", 512))
+        side = max(w, h)
+        s = max(1, working // side)
+        gw = max(64, int(math.ceil(w * s / 16)) * 16)
+        gh = max(64, int(math.ceil(h * s / 16)) * 16)
+        return gw, gh
+
+    def build_prompt(self, req: Any) -> str:
+        d = self.manifest.defaults
+        parts = [d.get("trigger", "pixel art")]
+        hint = TYPE_HINTS.get(req.asset_type.value)
+        if hint:
+            parts.append(hint)
+        if req.style:
+            parts.append(f"{req.style} style")
+        parts.append(req.prompt.strip() or "a simple object")
+        if req.transparent_background and req.asset_type.value not in ("tile", "environment"):
+            parts.append("centered, isolated on a plain solid flat background")
+        if req.max_colors and req.max_colors <= 16:
+            parts.append("limited color palette, flat colors")
+        return ", ".join(p for p in parts if p)
+
+    def translate(self, req: Any, seeds: list[int], refs: list[np.ndarray] | None = None) -> EngineTask:
+        self.check_features(req)
+        lim = self.manifest.resolutions
+        if max(req.width, req.height) > lim.get("max", 256):
+            raise Unsupported(f"{self.manifest.id} supports at most {lim.get('max')} px logical size")
+        if req.asset_type.value in ("tileset", "animation"):
+            raise Unsupported(f"{self.manifest.id} does not generate {req.asset_type.value} assets",
+                              alternatives=["procedural"])
+        gw, gh = self.working_size(req.width, req.height)
+        d, eo = self.manifest.defaults, req.engine_options
+        steps = eo.steps or d.get("steps", 25)
+        if req.mode.value == "fast" and not eo.steps:
+            steps = max(4, int(steps * 0.6))
+        elif req.mode.value == "quality" and not eo.steps:
+            steps = int(steps * 1.3)
+        neg = eo.negative_prompt if eo.negative_prompt is not None else d.get("negative_prompt")
+        from ..pixel.io import encode_png
+
+        ref_png = [encode_png(r) for r in (refs or [])]
+        return EngineTask(
+            prompt=self.build_prompt(req), width=req.width, height=req.height, gen_width=gw, gen_height=gh,
+            seeds=seeds, asset_type=req.asset_type.value, transparent=req.transparent_background,
+            seamless=req.processing.seamless or req.asset_type.value == "tile", steps=steps,
+            guidance=eo.guidance if eo.guidance is not None else d.get("guidance"),
+            negative_prompt=neg if self.supports_negative else None, precision=eo.precision,
+            lora_scale=eo.lora_scale if eo.lora_scale is not None else d.get("lora_scale", 1.0),
+            references=ref_png, reference_strength=req.reference_strength,
+        )
+
+    # ------------------------------------------------------------------ lifecycle
+    def _dtype_for(self, ctx: EngineContext) -> Any:
+        import torch
+
+        v = self.manifest.variant(ctx.variant)
+        prec = v.precision if v else "fp16"
+        if ctx.device == "cpu" and prec == "fp16":
+            prec = "fp32"
+        return {"fp16": torch.float16, "bf16": torch.bfloat16, "fp32": torch.float32}[prec]
+
+    def _from_pretrained(self, ctx: EngineContext, dtype: Any) -> Any:
+        import diffusers
+
+        cls = getattr(diffusers, self.pipeline_cls)
+        kw: dict[str, Any] = {"torch_dtype": dtype, "local_files_only": True, "use_safetensors": True}
+        if self.manifest.id in ("sd15-pixel", "sdxl-pixel"):
+            kw["variant"] = "fp16"
+        if self.manifest.id == "sd15-pixel":
+            kw.update(safety_checker=None, requires_safety_checker=False)
+        if self.vae_subdir:
+            from diffusers import AutoencoderKL
+
+            kw["vae"] = AutoencoderKL.from_pretrained(str(ctx.model_dir / self.vae_subdir), torch_dtype=dtype,
+                                                      local_files_only=True, use_safetensors=True)
+        return cls.from_pretrained(str(ctx.model_dir / "base"), **kw)
+
+    def load(self, ctx: EngineContext) -> None:
+        key = (ctx.device, ctx.variant)
+        if self.loaded_key == key:
+            return
+        self.unload()
+        if ctx.model_dir is None:
+            raise EngineError("not_installed", f"{self.manifest.id} is not installed")
+        dtype = self._dtype_for(ctx)
+        with map_errors(ctx.device):
+            pipe = self._from_pretrained(ctx, dtype)
+            if self.lora_file:
+                pipe.load_lora_weights(str(ctx.model_dir / "lora"), weight_name=self.lora_file, adapter_name="pixel")
+            v = self.manifest.variant(ctx.variant)
+            if v and v.offload and ctx.device.startswith("cuda"):
+                pipe.enable_model_cpu_offload(device=ctx.device)
+            else:
+                pipe = pipe.to(ctx.device)
+            if ctx.device == "mps" and hasattr(pipe, "enable_attention_slicing") and self.manifest.id == "sdxl-pixel":
+                pass  # M-series unified memory handles SDXL without slicing; slicing costs ~20% speed
+            pipe.set_progress_bar_config(disable=True)
+        self.pipe, self.device, self.dtype = pipe, ctx.device, dtype
+        self._img2img = None
+        self.loaded_key = key
+
+    def unload(self) -> None:
+        self.pipe = None
+        self._img2img = None
+        self.loaded_key = None
+        empty_cache(self.device)
+
+    def resource_usage(self) -> dict[str, Any]:
+        return {"loaded": self.is_loaded, "device": self.device}
+
+    # ------------------------------------------------------------------ inference
+    def _set_circular(self, on: bool) -> None:
+        import torch
+
+        for comp in ("unet", "vae", "transformer"):
+            mod = getattr(self.pipe, comp, None)
+            if mod is None:
+                continue
+            for m in mod.modules():
+                if isinstance(m, torch.nn.Conv2d):
+                    if on:
+                        m._orig_padding_mode = getattr(m, "_orig_padding_mode", m.padding_mode)
+                        m.padding_mode = "circular"
+                    elif hasattr(m, "_orig_padding_mode"):
+                        m.padding_mode = m._orig_padding_mode
+
+    def _call_kwargs(self, task: EngineTask) -> dict[str, Any]:
+        kw: dict[str, Any] = {"prompt": task.prompt, "width": task.gen_width, "height": task.gen_height,
+                              "num_inference_steps": int(task.steps or 25)}
+        if task.guidance is not None:
+            kw["guidance_scale"] = float(task.guidance)
+        if task.negative_prompt and self.supports_negative:
+            kw["negative_prompt"] = task.negative_prompt
+        return kw
+
+    def _reference_kwargs(self, task: EngineTask, kw: dict[str, Any]) -> Any:
+        """Default reference handling: img2img from the first reference image."""
+        from diffusers import AutoPipelineForImage2Image
+        from PIL import Image
+
+        if self._img2img is None:
+            self._img2img = AutoPipelineForImage2Image.from_pipe(self.pipe)
+            self._img2img.set_progress_bar_config(disable=True)
+        ref = load_rgba(task.references[0])
+        rgb = Image.fromarray(ref).convert("RGBA")
+        bg = Image.new("RGBA", rgb.size, (255, 255, 255, 255))
+        bg.alpha_composite(rgb)
+        init = bg.convert("RGB").resize((task.gen_width, task.gen_height), Image.NEAREST)
+        kw.pop("width", None)
+        kw.pop("height", None)
+        kw["image"] = init
+        kw["strength"] = float(min(0.95, max(0.15, 1.0 - task.reference_strength)))
+        return self._img2img
+
+    def generate(self, task: EngineTask, ctx: EngineContext) -> RawOutput:
+        import torch
+
+        if self.pipe is None:
+            raise EngineError("not_loaded", "engine not loaded")
+        n = len(task.seeds)
+        steps = int(task.steps or 25)
+        images: list[np.ndarray] = []
+        t0 = time.perf_counter()
+        if self.lora_file and hasattr(self.pipe, "set_adapters"):
+            self.pipe.set_adapters(["pixel"], adapter_weights=[float(task.lora_scale or 1.0)])
+        with map_errors(ctx.device), MemoryTracker(ctx.device) as mem:
+            self._set_circular(task.seamless and self.manifest.features.get("seamless") == "native-circular")
+            try:
+                for i, seed in enumerate(task.seeds):
+                    if ctx.cancelled():
+                        raise Cancelled()
+                    kw = self._call_kwargs(task)
+                    pipe = self.pipe
+                    if task.references:
+                        pipe = self._reference_kwargs(task, kw)
+
+                    def cb(p: Any, step: int, t: Any, cbk: dict[str, Any], i: int = i) -> dict[str, Any]:
+                        if ctx.cancelled():
+                            raise Cancelled()
+                        mem.sample()
+                        ctx.progress((i + (step + 1) / steps) / n, f"variant {i + 1}/{n}: step {step + 1}/{steps}")
+                        return cbk
+
+                    kw["generator"] = torch.Generator("cpu").manual_seed(int(seed))
+                    kw["callback_on_step_end"] = cb
+                    out = pipe(**kw)
+                    im = out.images[0]
+                    images.append(np.array(im.convert("RGBA"), dtype=np.uint8))
+            finally:
+                self._set_circular(False)
+        return RawOutput(images=images, native=False, peak_memory_bytes=mem.peak,
+                         info={"steps": steps, "guidance": task.guidance, "gen_size": [task.gen_width, task.gen_height],
+                               "lora_scale": task.lora_scale, "prompt_used": task.prompt,
+                               "inference_seconds": round(time.perf_counter() - t0, 3)})
+
+
+class SD15Adapter(DiffusersAdapter):
+    pipeline_cls = "StableDiffusionPipeline"
+    lora_file = "PixelArtRedmond15V-PixelArt-PIXARFK.safetensors"
+
+
+class SDXLAdapter(DiffusersAdapter):
+    pipeline_cls = "StableDiffusionXLPipeline"
+    lora_file = "pixel-art-xl.safetensors"
+    vae_subdir = "vae"
+
+
+class Flux2Adapter(DiffusersAdapter):
+    pipeline_cls = "Flux2KleinPipeline"
+    lora_file = "pixelart_lora.safetensors"
+    supports_negative = False
+
+    def build_prompt(self, req: Any) -> str:
+        trig = self.manifest.defaults.get("trigger", "PXART4. A pixel art of")
+        hint = TYPE_HINTS.get(req.asset_type.value, "game sprite")
+        subject = req.prompt.strip() or "a simple object"
+        extra = []
+        if req.style:
+            extra.append(f"in {req.style} style")
+        if req.transparent_background and req.asset_type.value not in ("tile", "environment"):
+            extra.append("centered on a plain solid background")
+        if req.max_colors and req.max_colors <= 16:
+            extra.append("with a limited flat color palette")
+        return f"{trig} {subject}, {hint}" + (", " + ", ".join(extra) if extra else "") + "."
+
+    def _reference_kwargs(self, task: EngineTask, kw: dict[str, Any]) -> Any:
+        """FLUX.2 klein supports multi-reference editing natively."""
+        from PIL import Image
+
+        imgs = []
+        for raw in task.references:
+            ref = Image.fromarray(load_rgba(raw)).convert("RGBA")
+            bg = Image.new("RGBA", ref.size, (255, 255, 255, 255))
+            bg.alpha_composite(ref)
+            imgs.append(bg.convert("RGB").resize((task.gen_width, task.gen_height), Image.NEAREST))
+        kw["image"] = imgs if len(imgs) > 1 else imgs[0]
+        return self.pipe
+
+
+class ZImageAdapter(DiffusersAdapter):
+    pipeline_cls = "ZImagePipeline"
+    lora_file = "pixel_art_style_z_image_turbo.safetensors"
+    supports_negative = False
+

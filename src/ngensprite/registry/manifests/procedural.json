@@ -1,0 +1,87 @@
+{
+  "id": "procedural",
+  "name": "Procedural generators",
+  "version": "1.0.0",
+  "adapter": "procedural",
+  "role": "Geometric assets, textures, tiles, tilesets, environments, simple animation",
+  "qualification": "baseline",
+  "status": "active",
+  "profiles": [
+    "low",
+    "medium",
+    "high",
+    "extra-high",
+    "max"
+  ],
+  "runtime": {
+    "python_extras": [],
+    "min_memory_mb": 64
+  },
+  "platforms": {
+    "os": [
+      "linux",
+      "darwin",
+      "windows"
+    ],
+    "backends": [
+      "cpu"
+    ]
+  },
+  "asset_types": [
+    "sprite",
+    "character",
+    "object",
+    "item",
+    "icon",
+    "tile",
+    "tileset",
+    "environment",
+    "animation"
+  ],
+  "resolutions": {
+    "native": true,
+    "min": 8,
+    "max": 512,
+    "sizes": []
+  },
+  "features": {
+    "txt2img": true,
+    "reference": false,
+    "img2img": false,
+    "transparency": "native",
+    "seamless": "native",
+    "negative_prompt": false,
+    "steps": false,
+    "guidance": false,
+    "precision": false,
+    "lora": false,
+    "deterministic": true
+  },
+  "defaults": {},
+  "variants": [
+    {
+      "id": "cpu",
+      "precision": "n/a",
+      "backends": [
+        "cpu"
+      ],
+      "est_memory_mb": 64
+    }
+  ],
+  "sources": [],
+  "files": [],
+  "download_size": 0,
+  "licenses": [
+    {
+      "component": "NgenSprite procedural generators",
+      "license": "Apache-2.0",
+      "open_source": true,
+      "url": "LICENSE"
+    }
+  ],
+  "known_limitations": [
+    "Keyword-driven templates: prompt adherence is limited to recognised subjects, materials and colours.",
+    "Deterministic per seed; identical output in the native and browser runtimes."
+  ],
+  "schema_version": 1
+}

@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.coverage
+htmlcov/
+
+# Frontend
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+src/ngensprite/webui/
+
+# Never commit model weights, caches, credentials or generated artifacts
+*.safetensors
+*.gguf
+*.onnx
+*.ckpt
+*.pt
+*.bin
+models/
+.cache/
+.env
+.env.*
+*.pem
+*.key
+token
+benchmarks/results/*/
+!benchmarks/results/.gitkeep
+workspace/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/

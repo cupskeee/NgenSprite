@@ -1,0 +1,184 @@
+"""Pixel processing pipeline shared by AI, procedural and imported images.
+
+Stages are chosen from the source image and the requested output contract; native-resolution
+sources skip grid reconstruction entirely.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+import numpy as np
+
+from .background import clean_alpha, remove_background
+from .effects import add_outline, dither, make_seamless
+from .grid import GridEstimate, detect_grid, downsample_blocks
+from .palette import map_to_palette, quantize, resolve_palette
+
+
+@dataclass
+class OutputContract:
+    width: int
+    height: int
+    palette_rgb: np.ndarray | None = None
+    max_colors: int | None = None
+    transparent: bool = True
+    alpha_mode: str = "binary"
+    outline: bool = False
+    outline_color: str | None = None
+    dither: str = "none"
+    seamless: bool = False
+    remove_background: bool | None = None
+    frames: int = 1
+    columns: int = 0
+    """Sheet layout for multi-frame outputs (0 = all frames in one row)."""
+
+    @property
+    def cols(self) -> int:
+        return self.columns or self.frames
+
+    @property
+    def total_w(self) -> int:
+        return self.width * (self.cols if self.frames > 1 else 1)
+
+    @property
+    def total_h(self) -> int:
+        if self.frames <= 1:
+            return self.height
+        return self.height * (-(-self.frames // self.cols))
+
+    @property
+    def color_limit(self) -> int | None:
+        if self.palette_rgb is not None:
+            return len(self.palette_rgb)
+        return self.max_colors
+
+    @classmethod
+    def from_request(cls, req: object) -> OutputContract:
+        p = req.processing  # type: ignore[attr-defined]
+        pal = resolve_palette(getattr(req, "palette", None), getattr(req, "palette_preset", None))
+        return cls(
+            width=req.width,  # type: ignore[attr-defined]
+            height=req.height,  # type: ignore[attr-defined]
+            palette_rgb=pal,
+            max_colors=getattr(req, "max_colors", None),
+            transparent=req.transparent_background,  # type: ignore[attr-defined]
+            alpha_mode=str(p.alpha_mode.value if hasattr(p.alpha_mode, "value") else p.alpha_mode),
+            outline=p.outline,
+            outline_color=p.outline_color,
+            dither=str(p.dither.value if hasattr(p.dither, "value") else p.dither),
+            seamless=p.seamless,
+            remove_background=p.remove_background,
+            frames=getattr(req, "frames", 1),
+        )
+
+
+@dataclass
+class ProcessResult:
+    image: np.ndarray
+    stages: list[str] = field(default_factory=list)
+    grid: GridEstimate | None = None
+    palette_rgb: np.ndarray | None = None
+    notes: list[str] = field(default_factory=list)
+
+
+def _quantize_stage(img: np.ndarray, c: OutputContract, seed: int, res: ProcessResult) -> np.ndarray:
+    if c.palette_rgb is not None:
+        if c.dither != "none":
+            img = dither(img, c.palette_rgb, c.dither)
+            res.stages.append(f"dither:{c.dither}")
+        img = map_to_palette(img, c.palette_rgb)
+        res.palette_rgb = c.palette_rgb
+        res.stages.append("palette-map")
+    elif c.max_colors:
+        opaque = img[img[..., 3] > 0]
+        n = len(np.unique(opaque[:, :3], axis=0)) if len(opaque) else 0
+        if n > c.max_colors:
+            q, pal = quantize(img, c.max_colors, seed=seed)
+            if c.dither != "none":
+                q = dither(img, pal, c.dither)
+                q = map_to_palette(q, pal)
+                res.stages.append(f"dither:{c.dither}")
+            img = q
+            res.palette_rgb = pal
+            res.stages.append(f"quantize:{c.max_colors}")
+    return img
+
+
+def process(
+    src: np.ndarray, c: OutputContract, seed: int = 0, native: bool = False, auto_size: bool = False
+) -> ProcessResult:
+    """Run the pipeline. ``native`` marks sources already at logical resolution (procedural,
+    LiliPixel); ``auto_size`` lets grid detection choose the output size (image conversion)."""
+    res = ProcessResult(image=src)
+    img = src.astype(np.uint8, copy=True)
+    h, w = img.shape[:2]
+
+    if auto_size:
+        est = detect_grid(img)
+        res.grid = est
+        if not est.is_native and est.confidence > 0.3:
+            c.width = max(1, int(round(w / est.scale_x)))
+            c.height = max(1, int(round(h / est.scale_y)))
+            res.stages.append(f"grid-detect:{est.scale_x:.2f}x{est.scale_y:.2f}")
+        else:
+            c.width, c.height = w, h
+            res.stages.append("grid-detect:native")
+
+    want_bg_removal = c.remove_background if c.remove_background is not None else c.transparent
+    has_alpha = (img[..., 3] < 255).mean() > 0.01
+
+    if (w, h) != (c.total_w, c.total_h):
+        if native:
+            res.notes.append("native source resized to match the requested dimensions")
+        if w < c.total_w or h < c.total_h:
+            # Upscaling a native image: nearest neighbour keeps one colour per logical pixel only
+            # for integer factors; otherwise mode-sample from a nearest-neighbour expansion.
+            fy, fx = max(1, -(-c.total_h // h)), max(1, -(-c.total_w // w))
+            img = np.repeat(np.repeat(img, fy, 0), fx, 1)
+            h, w = img.shape[:2]
+        if not native and not auto_size:
+            est = detect_grid(img)
+            res.grid = est
+            expect = w / c.total_w
+            if not est.is_native and est.confidence > 0.3 and abs(est.scale_x - expect) < 0.25 * expect:
+                ox = int(round(est.offset_x)) % max(1, int(round(est.scale_x)))
+                oy = int(round(est.offset_y)) % max(1, int(round(est.scale_y)))
+                if ox or oy:
+                    img = img[oy:, ox:]
+                    res.stages.append(f"grid-align:{ox},{oy}")
+        img = downsample_blocks(img, c.total_w, c.total_h, max_colors=c.color_limit, palette_rgb=c.palette_rgb,
+                                seed=seed)
+        res.stages.append(f"pixel-downsample:{w}x{h}->{c.total_w}x{c.total_h}")
+    else:
+        res.stages.append("native-resolution")
+
+    if c.transparent and want_bg_removal and not has_alpha:
+        img, removed = remove_background(img)
+        res.stages.append("background-removal" if removed else "background-removal:skipped")
+        if not removed:
+            res.notes.append("no uniform background found to remove; output left opaque")
+    elif not c.transparent:
+        # flatten transparency onto the dominant colour so opaque outputs are truly opaque
+        if (img[..., 3] < 255).any():
+            op = img[img[..., 3] > 0]
+            fill = np.median(op[:, :3], axis=0).astype(np.uint8) if len(op) else np.zeros(3, np.uint8)
+            a = img[..., 3:4].astype(np.float64) / 255.0
+            img[..., :3] = (img[..., :3] * a + fill * (1 - a)).astype(np.uint8)
+            img[..., 3] = 255
+            res.stages.append("flatten-alpha")
+
+    if c.seamless and c.frames <= 1:
+        img = make_seamless(img)
+        res.stages.append("seamless")
+
+    img = _quantize_stage(img, c, seed, res)
+    img = clean_alpha(img, binary=c.alpha_mode == "binary", min_island=0)
+    res.stages.append(f"alpha:{c.alpha_mode}")
+
+    if c.outline and c.transparent:
+        img = add_outline(img, c.outline_color, res.palette_rgb)
+        res.stages.append("outline")
+
+    res.image = img
+    return res

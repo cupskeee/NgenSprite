@@ -1,0 +1,93 @@
+[project]
+name = "ngensprite"
+version = "0.1.0"
+description = "Local-first pixel art generation and editing studio with hardware-adaptive engines and MCP integration"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.11,<3.15"
+authors = [{ name = "NgenSprite contributors" }]
+keywords = ["pixel-art", "sprites", "diffusion", "mcp", "game-assets"]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: OS Independent",
+  "Topic :: Multimedia :: Graphics",
+]
+dependencies = [
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.30",
+  "pydantic>=2.9",
+  "pydantic-settings>=2.5",
+  "numpy>=1.26",
+  "pillow>=10.4",
+  "httpx>=0.27",
+  "platformdirs>=4.2",
+  "psutil>=6.0",
+  "typer>=0.12",
+  "mcp>=2.0",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+# Native AI inference. Installed by the bootstrap scripts when the user chooses an AI engine.
+ml = [
+  "torch>=2.5",
+  "diffusers>=0.36",
+  "transformers>=4.56",
+  "accelerate>=1.0",
+  "safetensors>=0.4",
+  "peft>=0.13",
+  "tokenizers>=0.20",
+  "sentencepiece>=0.2",
+]
+
+[project.scripts]
+ngensprite = "ngensprite.cli:app"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-timeout>=2.3",
+  "ruff>=0.7",
+  "mypy>=1.13",
+]
+
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ngensprite"]
+
+# The studio bundle is copied into src/ngensprite/webui by scripts/build.sh (git-ignored build artifact).
+artifacts = ["src/ngensprite/webui/**"]
+
+[tool.hatch.build.targets.sdist]
+exclude = ["web/node_modules", "web/dist", ".venv"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+ignore = ["S101", "S311", "B008", "RUF012", "S603", "S607", "S104", "RUF046", "S110", "S112", "SIM102", "RUF059", "E501"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "B"]
+"benchmarks/**" = ["S"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+  "inference: real model inference (requires installed weights; run with NGENSPRITE_RUN_INFERENCE=1)",
+  "slow: slow tests",
+]
+timeout = 600
+addopts = "-ra"
+
+[tool.mypy]
+python_version = "3.11"
+ignore_missing_imports = true
+check_untyped_defs = true

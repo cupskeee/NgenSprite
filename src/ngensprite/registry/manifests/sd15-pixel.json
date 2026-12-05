@@ -1,0 +1,279 @@
+{
+  "id": "sd15-pixel",
+  "name": "Stable Diffusion 1.5 + PixelArtRedmond LoRA",
+  "version": "1.0.0",
+  "adapter": "sd15",
+  "role": "Lightweight general-purpose generation",
+  "qualification": "benchmark",
+  "status": "active",
+  "profiles": [
+    "medium",
+    "high",
+    "extra-high",
+    "max"
+  ],
+  "runtime": {
+    "python_extras": [
+      "ml"
+    ],
+    "min_memory_mb": 4500
+  },
+  "platforms": {
+    "os": [
+      "linux",
+      "darwin",
+      "windows"
+    ],
+    "backends": [
+      "cuda",
+      "mps",
+      "xpu",
+      "cpu"
+    ]
+  },
+  "asset_types": [
+    "sprite",
+    "character",
+    "object",
+    "item",
+    "icon",
+    "tile",
+    "environment"
+  ],
+  "resolutions": {
+    "native": false,
+    "min": 8,
+    "max": 256,
+    "sizes": [],
+    "working": 512
+  },
+  "features": {
+    "txt2img": true,
+    "reference": true,
+    "img2img": true,
+    "transparency": "post",
+    "seamless": "native-circular",
+    "negative_prompt": true,
+    "steps": true,
+    "guidance": true,
+    "precision": true,
+    "lora": true,
+    "deterministic": true
+  },
+  "defaults": {
+    "steps": 25,
+    "guidance": 7.0,
+    "lora_scale": 1.0,
+    "trigger": "pixel art, PixArFK",
+    "negative_prompt": "blurry, photo, realistic, 3d render, gradient, noise, text, watermark"
+  },
+  "variants": [
+    {
+      "id": "fp16",
+      "precision": "fp16",
+      "backends": [
+        "cuda",
+        "mps",
+        "xpu"
+      ],
+      "est_memory_mb": 3500
+    },
+    {
+      "id": "fp32",
+      "precision": "fp32",
+      "backends": [
+        "cuda",
+        "mps",
+        "xpu",
+        "cpu"
+      ],
+      "est_memory_mb": 5500
+    }
+  ],
+  "sources": [
+    {
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "include": [
+        "model_index.json",
+        "scheduler/scheduler_config.json",
+        "text_encoder/config.json",
+        "text_encoder/model.fp16.safetensors",
+        "tokenizer/*",
+        "unet/config.json",
+        "unet/diffusion_pytorch_model.fp16.safetensors",
+        "vae/config.json",
+        "vae/diffusion_pytorch_model.fp16.safetensors",
+        "feature_extractor/preprocessor_config.json"
+      ],
+      "dest": "base"
+    },
+    {
+      "repo": "artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5",
+      "revision": "eb7c3bfe0c48e7fadd635a0cfb25c29b428c4e63",
+      "include": [
+        "PixelArtRedmond15V-PixelArt-PIXARFK.safetensors",
+        "README.md"
+      ],
+      "dest": "lora"
+    }
+  ],
+  "licenses": [
+    {
+      "component": "Stable Diffusion v1.5 weights",
+      "license": "CreativeML OpenRAIL-M",
+      "open_source": false,
+      "url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "restrictions": "Open-access with use-based restrictions (RAIL); not OSI open source."
+    },
+    {
+      "component": "PixelArtRedmond 1.5 LoRA",
+      "license": "Bespoke (Civitai-style: commercial rent allowed, derivatives allowed, no relicensing)",
+      "open_source": false,
+      "url": "https://huggingface.co/artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5"
+    }
+  ],
+  "known_limitations": [
+    "Safety checker weights are not downloaded; the engine runs without the SD safety checker.",
+    "Generates at 512 px and reconstructs the pixel grid; fine detail below the grid is lost."
+  ],
+  "schema_version": 1,
+  "files": [
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "feature_extractor/preprocessor_config.json",
+      "dest": "base/feature_extractor/preprocessor_config.json",
+      "size": 342,
+      "sha256": "2a1da83b5e1032aaeef397552ddb408dca0d8cd1dc58f61bf6abf38d6f33a0a2"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "model_index.json",
+      "dest": "base/model_index.json",
+      "size": 541,
+      "sha256": "e2f6f22e274374010aec30c79eb2d6e53fff4a36ac0225523a92cb2d41a83347"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "scheduler/scheduler_config.json",
+      "dest": "base/scheduler/scheduler_config.json",
+      "size": 308,
+      "sha256": "699cce92eb7c122e2eb7dfdea78e6187fda76a5ed4a8e42319b85610e620e091"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "text_encoder/config.json",
+      "dest": "base/text_encoder/config.json",
+      "size": 617,
+      "sha256": "845df614cb9327ae7bbea027316246fae917827407da6df13572e41b5f93b4cc"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "text_encoder/model.fp16.safetensors",
+      "dest": "base/text_encoder/model.fp16.safetensors",
+      "size": 246144864,
+      "sha256": "77795e2023adcf39bc29a884661950380bd093cf0750a966d473d1718dc9ef4e"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "tokenizer/merges.txt",
+      "dest": "base/tokenizer/merges.txt",
+      "size": 524619,
+      "sha256": "9fd691f7c8039210e0fced15865466c65820d09b63988b0174bfe25de299051a"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "tokenizer/special_tokens_map.json",
+      "dest": "base/tokenizer/special_tokens_map.json",
+      "size": 472,
+      "sha256": "c4864a9376a8401918425bed71fc14fc0e81f9b59ec45c1cf96cccb2df508eac"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "tokenizer/tokenizer_config.json",
+      "dest": "base/tokenizer/tokenizer_config.json",
+      "size": 806,
+      "sha256": "00439066fcba73de57644cf41e4e3b9f2dbb09d7f3fc2005898ba52399045882"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "tokenizer/vocab.json",
+      "dest": "base/tokenizer/vocab.json",
+      "size": 1059962,
+      "sha256": "e089ad92ba36837a0d31433e555c8f45fe601ab5c221d4f607ded32d9f7a4349"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "unet/config.json",
+      "dest": "base/unet/config.json",
+      "size": 743,
+      "sha256": "78f474de6bab3d893868f37be97b636ae65c0df3073ed3256ca458ff599b5f96"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "unet/diffusion_pytorch_model.fp16.safetensors",
+      "dest": "base/unet/diffusion_pytorch_model.fp16.safetensors",
+      "size": 1719125304,
+      "sha256": "c83908253f9a64d08c25fc90874c9c8aef9a329ce1ca5fb909d73b0c83d1ea21"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "vae/config.json",
+      "dest": "base/vae/config.json",
+      "size": 547,
+      "sha256": "786a7d21647ddea6a04b9675c03d3cb45e90a2f3c6da5fbda2c54ade040036de"
+    },
+    {
+      "source": "hf",
+      "repo": "stable-diffusion-v1-5/stable-diffusion-v1-5",
+      "revision": "451f4fe16113bff5a5d2269ed5ad43b0592e9a14",
+      "path": "vae/diffusion_pytorch_model.fp16.safetensors",
+      "dest": "base/vae/diffusion_pytorch_model.fp16.safetensors",
+      "size": 167335342,
+      "sha256": "4fbcf0ebe55a0984f5a5e00d8c4521d52359af7229bb4d81890039d2aa16dd7c"
+    },
+    {
+      "source": "hf",
+      "repo": "artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5",
+      "revision": "eb7c3bfe0c48e7fadd635a0cfb25c29b428c4e63",
+      "path": "PixelArtRedmond15V-PixelArt-PIXARFK.safetensors",
+      "dest": "lora/PixelArtRedmond15V-PixelArt-PIXARFK.safetensors",
+      "size": 27216848,
+      "sha256": "b770d01002510180cd03b5f8c8199fdb41d924c51d4980fc86298d0e4cdf7953"
+    },
+    {
+      "source": "hf",
+      "repo": "artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5",
+      "revision": "eb7c3bfe0c48e7fadd635a0cfb25c29b428c4e63",
+      "path": "README.md",
+      "dest": "lora/README.md",
+      "size": 3284,
+      "sha256": "d139e7312fb36534fc51634465d59144391d2b395bdb6a9527e87234e7f8b030"
+    }
+  ],
+  "download_size": 2161414599
+}

@@ -1,0 +1,260 @@
+{
+  "id": "lilipixel-v1",
+  "name": "LiliPixel V1 190M",
+  "version": "1.0.0",
+  "adapter": "lilipixel",
+  "role": "Native-resolution sprites and icons (16, 32, 64 px)",
+  "qualification": "benchmark",
+  "status": "active",
+  "profiles": [
+    "low",
+    "medium",
+    "high",
+    "extra-high",
+    "max"
+  ],
+  "runtime": {
+    "python_extras": [
+      "ml"
+    ],
+    "min_memory_mb": 2500
+  },
+  "platforms": {
+    "os": [
+      "linux",
+      "darwin",
+      "windows"
+    ],
+    "backends": [
+      "cuda",
+      "mps",
+      "xpu",
+      "cpu"
+    ]
+  },
+  "asset_types": [
+    "sprite",
+    "character",
+    "object",
+    "item",
+    "icon",
+    "environment"
+  ],
+  "resolutions": {
+    "native": true,
+    "min": 16,
+    "max": 64,
+    "sizes": [
+      16,
+      32,
+      64
+    ]
+  },
+  "features": {
+    "txt2img": true,
+    "reference": false,
+    "img2img": false,
+    "transparency": "native-16-32",
+    "seamless": "post",
+    "negative_prompt": false,
+    "steps": true,
+    "guidance": true,
+    "precision": true,
+    "lora": false,
+    "deterministic": true
+  },
+  "defaults": {
+    "steps": 30,
+    "steps_64": 50,
+    "guidance": 3.0
+  },
+  "variants": [
+    {
+      "id": "bf16",
+      "precision": "bf16",
+      "backends": [
+        "cuda",
+        "mps",
+        "xpu",
+        "cpu"
+      ],
+      "est_memory_mb": 2000
+    },
+    {
+      "id": "fp32",
+      "precision": "fp32",
+      "backends": [
+        "cuda",
+        "mps",
+        "xpu",
+        "cpu"
+      ],
+      "est_memory_mb": 3000
+    }
+  ],
+  "sources": [
+    {
+      "repo": "Pinkstack/LiliPixel-V1-190M",
+      "revision": "b0a3cfa5db62396fe1537d4a48f02a00fee1f68a",
+      "include": [
+        "transformer/config.json",
+        "transformer/diffusion_pytorch_model.safetensors",
+        "scheduler/scheduler_config.json",
+        "README.md"
+      ],
+      "dest": "lilipixel"
+    },
+    {
+      "repo": "MongoDB/voyage-4-nano",
+      "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+      "include": [
+        "config.json",
+        "model.safetensors",
+        "tokenizer.json",
+        "tokenizer_config.json",
+        "vocab.json",
+        "merges.txt",
+        "LICENSE.txt",
+        "NOTICE.txt"
+      ],
+      "dest": "text_encoder"
+    }
+  ],
+  "licenses": [
+    {
+      "component": "LiliPixel-V1-190M weights",
+      "license": "OpenMDW-1.1",
+      "open_source": true,
+      "url": "https://huggingface.co/Pinkstack/LiliPixel-V1-190M"
+    },
+    {
+      "component": "voyage-4-nano text encoder",
+      "license": "Apache-2.0",
+      "open_source": true,
+      "url": "https://huggingface.co/MongoDB/voyage-4-nano"
+    },
+    {
+      "component": "LiliPixel DiT + bidirectional Qwen3 encoder code (vendored, audited)",
+      "license": "OpenMDW-1.1 / Apache-2.0",
+      "open_source": true,
+      "url": "src/ngensprite/engines/lilipixel"
+    }
+  ],
+  "known_limitations": [
+    "Square outputs only at 16, 32 or 64 px; other sizes are generated at the nearest native size and resampled.",
+    "Transparency only at 16 and 32 px; 64 px outputs are opaque scenes.",
+    "Small model: simple subjects work best; generate several variants and pick."
+  ],
+  "schema_version": 1,
+  "files": [
+    {
+      "source": "hf",
+      "repo": "Pinkstack/LiliPixel-V1-190M",
+      "revision": "b0a3cfa5db62396fe1537d4a48f02a00fee1f68a",
+      "path": "README.md",
+      "dest": "lilipixel/README.md",
+      "size": 8143,
+      "sha256": "beb658e7d8bf7be0c26c5dfc9a9e9c0f2407cfc4e0dd331eb975d058557e586c"
+    },
+    {
+      "source": "hf",
+      "repo": "Pinkstack/LiliPixel-V1-190M",
+      "revision": "b0a3cfa5db62396fe1537d4a48f02a00fee1f68a",
+      "path": "scheduler/scheduler_config.json",
+      "dest": "lilipixel/scheduler/scheduler_config.json",
+      "size": 168,
+      "sha256": "52c2bafa70109c75933af80c8d1320abab0dd2ae6d24c49c835ad7381eb95dbe"
+    },
+    {
+      "source": "hf",
+      "repo": "Pinkstack/LiliPixel-V1-190M",
+      "revision": "b0a3cfa5db62396fe1537d4a48f02a00fee1f68a",
+      "path": "transformer/config.json",
+      "dest": "lilipixel/transformer/config.json",
+      "size": 305,
+      "sha256": "46982376373d8a1b29b67810cf777e290bb8a11dac64ce025d8d8bac3aeda360"
+    },
+    {
+      "source": "hf",
+      "repo": "Pinkstack/LiliPixel-V1-190M",
+      "revision": "b0a3cfa5db62396fe1537d4a48f02a00fee1f68a",
+      "path": "transformer/diffusion_pytorch_model.safetensors",
+      "dest": "lilipixel/transformer/diffusion_pytorch_model.safetensors",
+      "size": 762342688,
+      "sha256": "14c8390efb2fd9309655dc6d49fe2f1dcb3db7ec09360fb41ba0d12719b844f8"
+    },
+    {
+      "source": "hf",
+      "repo": "MongoDB/voyage-4-nano",
+      "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+      "path": "LICENSE.txt",
+      "dest": "text_encoder/LICENSE.txt",
+      "size": 11343,
+      "sha256": "6128fb091df68c86035ebf80fde97956e9126c47ad90c19631f34cd98afbfe6c"
+    },
+    {
+      "source": "hf",
+      "repo": "MongoDB/voyage-4-nano",
+      "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+      "path": "NOTICE.txt",
+      "dest": "text_encoder/NOTICE.txt",
+      "size": 797,
+      "sha256": "f30cf8ced2476cbd4ddea495156f33deaf1c2245c5bed0ea46dab895c3aa59d5"
+    },
+    {
+      "source": "hf",
+      "repo": "MongoDB/voyage-4-nano",
+      "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+      "path": "config.json",
+      "dest": "text_encoder/config.json",
+      "size": 1041,
+      "sha256": "bcba1ed5644d9bc592aa6bf0e36e11c6642294b5aef0fe65fdc2d0c8cf098cae"
+    },
+    {
+      "source": "hf",
+      "repo": "MongoDB/voyage-4-nano",
+      "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+      "path": "merges.txt",
+      "dest": "text_encoder/merges.txt",
+      "size": 1671839,
+      "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+    },
+    {
+      "source": "hf",
+      "repo": "MongoDB/voyage-4-nano",
+      "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+      "path": "model.safetensors",
+      "dest": "text_encoder/model.safetensors",
+      "size": 692919112,
+      "sha256": "3dae0c63c81dcab79ac213af331940a1bf2b8a53ec8646be878552890291ad30"
+    },
+    {
+      "source": "hf",
+      "repo": "MongoDB/voyage-4-nano",
+      "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+      "path": "tokenizer.json",
+      "dest": "text_encoder/tokenizer.json",
+      "size": 7031645,
+      "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+    },
+    {
+      "source": "hf",
+      "repo": "MongoDB/voyage-4-nano",
+      "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+      "path": "tokenizer_config.json",
+      "dest": "text_encoder/tokenizer_config.json",
+      "size": 7228,
+      "sha256": "58c4abbc36eeccd8b3c8453f262225e8f2803855c88790760b618f4cd9e43be9"
+    },
+    {
+      "source": "hf",
+      "repo": "MongoDB/voyage-4-nano",
+      "revision": "587d8d6dcaec029a9779c2098d6af020e4a07c01",
+      "path": "vocab.json",
+      "dest": "text_encoder/vocab.json",
+      "size": 2776833,
+      "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+    }
+  ],
+  "download_size": 1466771142
+}
