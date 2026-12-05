@@ -573,7 +573,7 @@ export function tileset(prompt: string, w: number, h: number, rng: Rng): [Canvas
 const BAYER = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]];
 const BIOMES: [string, string[]][] = [
   ['forest', ['forest', 'woods', 'jungle', 'trees']], ['desert', ['desert', 'dunes']],
-  ['snow', ['snow', 'winter', 'arctic', 'tundra']], ['ocean', ['ocean', 'sea', 'beach', 'coast']],
+  ['snow', ['snow', 'snowy', 'winter', 'arctic', 'tundra']], ['ocean', ['ocean', 'sea', 'beach', 'coast']],
   ['cave', ['cave', 'dungeon', 'cavern', 'underground']],
 ];
 const LAYER_COLS: Record<string, [[string, string], [string, string]]> = {

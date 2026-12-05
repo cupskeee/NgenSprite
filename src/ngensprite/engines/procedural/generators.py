@@ -545,7 +545,7 @@ def environment(prompt: str, w: int, h: int, rng: Rng) -> Canvas:
     sunset = any(x in ws for x in ("sunset", "dusk", "dawn", "sunrise", "evening"))
     biome = "plains"
     for b, keys in (("forest", ("forest", "woods", "jungle", "trees")), ("desert", ("desert", "dunes")),
-                    ("snow", ("snow", "winter", "arctic", "tundra")), ("ocean", ("ocean", "sea", "beach", "coast")),
+                    ("snow", ("snow", "snowy", "winter", "arctic", "tundra")), ("ocean", ("ocean", "sea", "beach", "coast")),
                     ("cave", ("cave", "dungeon", "cavern", "underground"))):
         if any(k in ws for k in keys):
             biome = b

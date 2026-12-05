@@ -29,7 +29,7 @@ Profiles and Auto-mode routing use only those measurements.
 | AMD ROCm | PyTorch HIP build (reported as `rocm`) | **Untested here** |
 | Intel XPU | PyTorch XPU | **Untested here** |
 | Windows | install.ps1, CUDA or CPU wheels | **Untested here**. CI config includes Windows for the Python test suite |
-| Browser WebGPU / WASM | onnxruntime-web | see BENCHMARKS.md (browser section) |
+| Browser WASM (multithreaded) | onnxruntime-web | Measured in headless Chromium 158 on M4 Pro: LiliPixel ONNX **Slow** (~75 s/image at 16 px). WebGPU path ran but was much slower in headless mode; other browsers and GPUs not measured |
 
 "Untested here" means the code supports the backend, but this release includes no measured results
 for it. On such machines the engine itself measures and qualifies configurations before

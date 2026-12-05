@@ -40,6 +40,9 @@ ngensprite generate "red health potion" -t item -s 32x32 -n 4 -o out/
 
 ## No Local Engine
 Open the static studio (the same `web/dist` bundle, hostable anywhere) and choose **No Local Engine**.
+Static hosts should send `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp`. Without them, in-browser AI runs single-threaded and
+about 7× slower.
 Nothing is installed. LiliPixel's browser model (~1.1 GB) downloads only when you click Install on
 the Engines page.
 

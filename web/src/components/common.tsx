@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from 'react';
 import { useApp } from '../lib/store';
 import type { AssetMeta, Job } from '../runtime/types';
 import { cx, formatSeconds } from '../lib/util';
@@ -17,7 +17,8 @@ export function PixelImage({ assetId, alt, size = 128, scale = 'auto', version }
     }).catch(() => setUrl(null));
     return () => {
       alive = false;
-      if (revoke) URL.revokeObjectURL(revoke);
+      // defer: an <img> may still be decoding this object URL during re-renders
+      if (revoke) { const r = revoke; setTimeout(() => URL.revokeObjectURL(r), 30_000); }
     };
   }, [rt, assetId, scale, version]);
   return (
@@ -90,13 +91,23 @@ export function Modal({ title, onClose, children, wide }: { title: string; onClo
   );
 }
 
+let fieldSeq = 0;
+
+/** Labelled form control. The hint is linked with aria-describedby so it is not part of the
+ * control's accessible name. */
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+  const [hintId] = useState(() => `field-hint-${++fieldSeq}`);
+  const child = hint && isValidElement(children)
+    ? cloneElement(children as ReactElement<{ 'aria-describedby'?: string }>, { 'aria-describedby': hintId })
+    : children;
   return (
-    <label className="field">
-      <span className="field-label">{label}</span>
-      {children}
-      {hint && <span className="field-hint">{hint}</span>}
-    </label>
+    <div className="field">
+      <label className="field">
+        <span className="field-label">{label}</span>
+        {child}
+      </label>
+      {hint && <span className="field-hint" id={hintId}>{hint}</span>}
+    </div>
   );
 }
 

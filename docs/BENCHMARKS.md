@@ -61,6 +61,28 @@ limit, binary alpha, PNG round trip, no exact up-scale grids. That does not impl
 - Procedural: "snowy" is not recognised as the snow biome keyword (only "snow" is); queued as a
   generator fix (it needs the TS port and golden fixtures regenerated together).
 
-### Browser runtime (No Local Engine)
-See the "Browser" section of the final report / `web/src/runtime/browser` notes. Its numbers are
-recorded separately because they depend on the browser, the WebGPU adapter and the execution provider.
+### Browser runtime (No Local Engine), 2026-12-06, same machine, headless Chromium 158
+
+| Measurement | Result |
+|---|---|
+| Model install (1,081,821,028 bytes, OPFS/Cache API, SHA-256 per file) via the studio UI | 78.4 s, all checksums verified |
+| LiliPixel ONNX, WASM f32, **not** cross-origin isolated (1 thread) | 5.5 s/step at 16 px, 20.2 s/step at 32 px |
+| LiliPixel ONNX, WASM f32, cross-origin isolated (multithreaded) | 0.78 s/step at 16 px, 2.80 s/step at 32 px |
+| LiliPixel ONNX, WebGPU f32 (headless adapter, no `shader-f16`) | 51.4 s/step at 16 px, 176 s/step at 32 px |
+| Backend chosen by the browser benchmark | wasm-f32 (0.913 s per 16 px CFG step) |
+| Qualification | **Slow** |
+| End-to-end generate, 4 variants at 16 px, 30 steps, through the studio UI | 5.0 min total (~75 s/image), 4/4 pass the technical contract |
+| Procedural in the production build (`vite preview`) | 4 variants generated and persisted, no errors |
+
+Screenshot of the real in-browser outputs: [`browser_lilipixel_onnx_generate.png`](benchmarks/2026-12-05-m4pro/browser_lilipixel_onnx_generate.png).
+These are the first in-browser AI images: recognisable red potions at 16×16. Quality matches the
+native engine's 16 px outputs, although the noise differs because the seeded generators differ.
+
+Notes:
+- WebGPU was ~65× slower than multithreaded WASM in headless Chromium on this machine. The cause is
+  not diagnosed: likely CPU fallback for some ONNX operators or the headless adapter's limits. Headed
+  Chrome or other GPUs were not measured. The runtime therefore **measures** the backends and keeps
+  the fastest instead of assuming WebGPU is faster.
+- Multithreading requires cross-origin isolation. The engine and `vite preview` send
+  `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
+  Static hosts must send the same headers, or WASM runs single-threaded (about 7× slower).

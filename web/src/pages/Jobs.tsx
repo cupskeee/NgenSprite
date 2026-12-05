@@ -11,7 +11,9 @@ export function JobsPage() {
   return (
     <div className="panel">
       <h1>Jobs</h1>
-      <p className="small muted">The engine runs one inference worker per device and shares it between the studio, API, CLI and MCP clients, so jobs from all of them appear here.</p>
+      <p className="small muted">{rt.kind === 'native'
+        ? 'The engine runs one inference worker per device and shares it between the studio, API, CLI and MCP clients, so jobs from all of them appear here.'
+        : 'Jobs run in a background worker in this tab. Jobs that were running when the page closed are re-queued once.'}</p>
       {list.length === 0 && <p className="muted">No jobs yet.</p>}
       <div className="job-list">
         {list.map((j) => (
