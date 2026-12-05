@@ -17,7 +17,21 @@
 
 ---
 
-## Why NgenSprite
+## Why NgenSprite exists
+
+**I got tired of paying to make pixel art.**
+
+Sprite Fusion, PixelLab, SpriteCook, Sprite AI, Ludo.ai, AutoSprite: I'm done with credit meters,
+monthly subscriptions and "upgrade to Pro" buttons for pixel-art generation. Paying per sprite for
+compute your own GPU can do. Renting access to your own workflow from someone else's servers.
+
+**NgenSprite is my middle finger to all of that. 🖕**
+
+It's free and open source, and it runs on your own hardware. No accounts, no credits, no
+subscriptions, no telemetry, no paywalled features. Once the models are downloaded it works
+offline, and nobody can take it away, reprice it or shut it down.
+
+### What you get
 
 Most AI "pixel art" is a large blurry image that only *looks* like pixel art. NgenSprite gives you
 **real pixel art**: the exact size you asked for, one colour per pixel, a bounded palette and clean
