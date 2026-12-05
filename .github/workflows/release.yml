@@ -1,0 +1,134 @@
+name: release
+
+# Tag push (v1.2.3, v0.2.0-rc.1): test, build, smoke-test, then publish a GitHub Release.
+# Manual run (Actions -> release -> Run workflow): the same build and checks, no publishing.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: astral-sh/setup-uv@v6
+
+      - name: Resolve version (tag must match pyproject.toml)
+        id: version
+        run: |
+          VERSION=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          INIT=$(grep -m1 '^__version__' src/ngensprite/__init__.py | cut -d'"' -f2)
+          test "$VERSION" = "$INIT" || { echo "pyproject ($VERSION) and __init__ ($INIT) disagree"; exit 1; }
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            test "${GITHUB_REF_NAME}" = "v${VERSION}" || { echo "tag ${GITHUB_REF_NAME} != v${VERSION}"; exit 1; }
+          fi
+          # 0.x versions and versions with a suffix (-rc.1, -beta) are published as pre-releases
+          case "$VERSION" in 0.*|*-*) PRE=true ;; *) PRE=false ;; esac
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "prerelease=$PRE" >> "$GITHUB_OUTPUT"
+
+      - name: Python lint and tests
+        run: |
+          uv sync --group dev
+          uv run ruff check src tests
+          uv run pytest -q
+
+      - name: Studio typecheck and tests
+        run: |
+          cd web
+          npm ci --no-audit --no-fund --ignore-scripts
+          npx tsc --noEmit -p .
+          npx vitest run
+
+      - name: Build studio, sdist and wheel
+        run: scripts/build.sh dist
+
+      - name: Verify the wheel ships the studio and manifests
+        run: |
+          python3 - <<'EOF'
+          import glob, zipfile
+          names = zipfile.ZipFile(glob.glob("dist/*.whl")[0]).namelist()
+          assert any(n.endswith("ngensprite/webui/index.html") for n in names), "studio bundle missing"
+          assert sum("registry/manifests/" in n for n in names) >= 6, "engine manifests missing"
+          print(f"wheel OK: {len(names)} files")
+          EOF
+
+      - name: Smoke-test a clean install of the wheel
+        run: |
+          uv venv /tmp/smoke --python 3.12
+          VIRTUAL_ENV=/tmp/smoke uv pip install dist/*.whl
+          /tmp/smoke/bin/ngensprite version
+          NGENSPRITE_DATA_DIR=/tmp/smoke-data NGENSPRITE_PORT=7861 /tmp/smoke/bin/ngensprite serve > /tmp/serve.log 2>&1 &
+          for _ in $(seq 1 60); do curl -sf http://127.0.0.1:7861/api/v1/health && break; sleep 1; done
+          curl -sf http://127.0.0.1:7861/ | grep -q "<title>NgenSprite" || { cat /tmp/serve.log; exit 1; }
+          TOKEN=$(NGENSPRITE_DATA_DIR=/tmp/smoke-data /tmp/smoke/bin/ngensprite token)
+          curl -sf -H "Authorization: Bearer $TOKEN" -H 'content-type: application/json' \
+            -d '{"prompt":"red potion","asset_type":"item","width":16,"height":16}' \
+            http://127.0.0.1:7861/api/v1/generate
+          kill %1
+
+      - name: Package the static studio (No Local Engine website)
+        run: |
+          V=${{ steps.version.outputs.version }}
+          (cd web/dist && zip -qr "../../dist/ngensprite-studio-static-${V}.zip" .)
+          (cd dist && sha256sum ngensprite-* > SHA256SUMS && cat SHA256SUMS)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-dist
+          path: |
+            dist/ngensprite-*
+            dist/SHA256SUMS
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: release-dist, path: dist }
+      - name: Write release notes header
+        run: |
+          V=${{ needs.build.outputs.version }}
+          cat > notes.md <<EOF
+          ## Install
+
+          Native engine (studio, API, CLI, MCP), no clone or Node.js needed:
+          \`\`\`sh
+          uv tool install "ngensprite[ml] @ https://github.com/${GITHUB_REPOSITORY}/releases/download/v${V}/ngensprite-${V}-py3-none-any.whl"
+          ngensprite serve --open
+          \`\`\`
+          Procedural-only (no PyTorch): drop \`[ml]\`. See docs/INSTALL.md for GPU-specific PyTorch wheels.
+
+          No Local Engine: host \`ngensprite-studio-static-${V}.zip\` on any static host that sends
+          \`Cross-Origin-Opener-Policy: same-origin\` and \`Cross-Origin-Embedder-Policy: require-corp\`.
+
+          Verify downloads with \`SHA256SUMS\`. Model weights are not included; engines download them on
+          request under their own licences (docs/LICENSES.md). Known issues: docs/MCP.md, docs/HARDWARE.md.
+          EOF
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PRE=""
+          [ "${{ needs.build.outputs.prerelease }}" = "true" ] && PRE="--prerelease"
+          gh release create "${GITHUB_REF_NAME}" dist/* \
+            --title "NgenSprite ${GITHUB_REF_NAME}" \
+            --notes-file notes.md --generate-notes $PRE --verify-tag

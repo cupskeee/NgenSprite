@@ -58,6 +58,7 @@ ngensprite mcp-config --client claude-desktop
 | [docs/STORAGE.md](docs/STORAGE.md) | project and asset formats, interoperability |
 | [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) | remote and self-hosted deployment, Docker |
 | [docs/LICENSES.md](docs/LICENSES.md) | model, runtime and dependency licence matrix |
+| [docs/RELEASING.md](docs/RELEASING.md) | release workflow and assets |
 | [SECURITY.md](SECURITY.md) · [CONTRIBUTING.md](CONTRIBUTING.md) | |
 
 ## Development

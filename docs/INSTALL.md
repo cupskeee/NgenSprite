@@ -10,6 +10,16 @@
 
 ## Local Engine
 
+### From a release (no clone, no Node.js)
+Download the wheel from https://github.com/cupskeee/NgenSprite/releases and install it with uv:
+```sh
+uv tool install "ngensprite[ml] @ <path-or-URL-of>/ngensprite-<version>-py3-none-any.whl"
+ngensprite serve --open
+```
+Drop `[ml]` for a procedural-only install without PyTorch. Each release lists `SHA256SUMS`.
+
+### From source
+
 macOS / Linux:
 ```sh
 git clone https://github.com/cupskeee/NgenSprite.git ngensprite && cd ngensprite

@@ -63,7 +63,9 @@ packages = ["src/ngensprite"]
 artifacts = ["src/ngensprite/webui/**"]
 
 [tool.hatch.build.targets.sdist]
-exclude = ["web/node_modules", "web/dist", ".venv"]
+exclude = ["web/node_modules", "web/dist", ".venv", "web/test-results", "benchmarks/results"]
+# include the (git-ignored) built studio so wheels built from the sdist ship it too
+artifacts = ["src/ngensprite/webui/**"]
 
 [tool.ruff]
 line-length = 120
