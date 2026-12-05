@@ -12,6 +12,9 @@ ngensprite benchmark -e <engine> ... --seeds 2 -o benchmarks/results   # standar
 **No GPU? Benchmark on a free Kaggle T4:** [![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/cupskeee/NgenSprite/blob/main/benchmarks/notebooks/kaggle_benchmark.ipynb)
 ([`benchmarks/notebooks/kaggle_benchmark.ipynb`](../benchmarks/notebooks/kaggle_benchmark.ipynb)): set *GPU T4* and
 *Internet on*, pick an engine, *Run All*, then share the results zip.
+If the button doesn't open the notebook: on Kaggle, choose **Create → New Notebook → File → Import Notebook**
+and paste `https://github.com/cupskeee/NgenSprite/blob/main/benchmarks/notebooks/kaggle_benchmark.ipynb`
+(or upload the downloaded `.ipynb`).
 
 The standard suite (`src/ngensprite/benchmark.py`) uses fixed prompts, sizes, colour limits and seeds
 (7 and 8) across the spec §18 categories: icons, characters/monsters, objects, environments and

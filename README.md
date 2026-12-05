@@ -187,7 +187,9 @@ manifest, a reviewed adapter and benchmark results. Running `ngensprite benchmar
 have not measured (especially NVIDIA and AMD) is one of the most useful contributions. No GPU? Run
 the benchmark on a free Kaggle T4:
 
-[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/cupskeee/NgenSprite/blob/main/benchmarks/notebooks/kaggle_benchmark.ipynb)
+[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)
+
+<sub>If the button doesn't open the notebook: on Kaggle, choose **Create → New Notebook → File → Import Notebook** and paste `https://github.com/cupskeee/NgenSprite/blob/main/benchmarks/notebooks/kaggle_benchmark.ipynb` (or upload the downloaded `.ipynb`).</sub>](https://kaggle.com/kernels/welcome?src=https://github.com/cupskeee/NgenSprite/blob/main/benchmarks/notebooks/kaggle_benchmark.ipynb)
 
 ## License
 
