@@ -198,7 +198,7 @@ def pack_sheet(
     atlas = {
         "frames": atlas_frames,
         "meta": {
-            "app": "https://github.com/ngensprite/ngensprite",
+            "app": "NgenSprite",
             "version": "1",
             "image": image_name,
             "format": "RGBA8888",

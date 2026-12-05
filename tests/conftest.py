@@ -8,7 +8,7 @@ import pytest
 
 from ngensprite.config import Settings
 
-MODEL_CACHE = Path(os.environ.get("NGENSPRITE_TEST_MODEL_CACHE", Path.home() / "Library/Caches/ngensprite/models"))
+MODEL_CACHE = Path(os.environ.get("NGENSPRITE_TEST_MODEL_CACHE") or Settings().models)  # platform default cache
 
 
 def pytest_collection_modifyitems(config, items):

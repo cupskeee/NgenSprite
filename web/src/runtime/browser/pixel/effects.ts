@@ -236,7 +236,7 @@ export function packSheet(frames: Img[], columns?: number, names?: string[], ima
   return [sheet, {
     frames: af,
     meta: {
-      app: 'https://github.com/ngensprite/ngensprite', version: '1', image: imageName, format: 'RGBA8888',
+      app: 'NgenSprite', version: '1', image: imageName, format: 'RGBA8888',
       size: { w: cols * fw, h: rows * fh }, scale: '1', frameTags: [{ name: 'all', from: 0, to: n - 1, direction: 'forward' }],
     },
   }];

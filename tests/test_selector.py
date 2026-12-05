@@ -140,5 +140,7 @@ def test_real_probe_runs():
 
     rep = run_probe()
     assert rep["cpu"]["logical_cores"] >= 1 and rep["memory"]["total_bytes"] > 0
-    devs = rep["torch"]["devices"]
-    assert any(d["id"] == "cpu" and d["bench"]["ok"] for d in devs)
+    if rep["torch"]["installed"]:
+        assert any(d["id"] == "cpu" and d["bench"]["ok"] for d in rep["torch"]["devices"])
+    else:  # procedural-only install: reported explicitly, never assumed
+        assert rep["torch"]["devices"] == [] and rep["torch"]["error"]

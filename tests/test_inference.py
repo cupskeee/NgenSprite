@@ -1,7 +1,7 @@
 """Real inference through the full stack (API -> scheduler -> worker process -> adapter -> pipeline).
 
 Opt-in: NGENSPRITE_RUN_INFERENCE=1. Uses the installed model cache (NGENSPRITE_TEST_MODEL_CACHE,
-default ~/Library/Caches/ngensprite/models) and skips engines that are not installed.
+default: the platform model cache) and skips engines that are not installed.
 """
 
 import io
