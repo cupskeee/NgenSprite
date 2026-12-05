@@ -32,10 +32,13 @@ class JobStore:
         self._db.execute("CREATE UNIQUE INDEX IF NOT EXISTS ix_jobs_idem ON jobs(idem_key) WHERE idem_key IS NOT NULL")
         self._db.commit()
         self._cache: dict[str, Job] = {}
+        self._closed = False
 
     def put(self, job: Job, req_hash: str | None = None) -> None:
         with self._lock:
             self._cache[job.id] = job
+            if self._closed:
+                return  # service shutting down: unfinished jobs are recovered on the next start
             self._db.execute(
                 "INSERT INTO jobs VALUES (?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET status=excluded.status, "
                 "data=excluded.data",
@@ -87,7 +90,10 @@ class JobStore:
                     self._cache.pop(jid, None)
 
     def close(self) -> None:
-        self._db.close()
+        with self._lock:
+            if not self._closed:
+                self._closed = True
+                self._db.close()
 
 
 def utcnow() -> datetime:

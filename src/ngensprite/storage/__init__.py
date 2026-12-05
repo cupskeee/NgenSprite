@@ -59,6 +59,7 @@ class Workspace:
         self.meta_dir = self.root / ".ngensprite"
         self.meta_dir.mkdir(exist_ok=True)
         self._lock = threading.RLock()
+        self._closed = False
         self._db_path = self.meta_dir / "index.sqlite"
         self._db = self._open_index()
 
@@ -119,19 +120,30 @@ class Workspace:
             self.rebuild_index()
         return db
 
+    def _exec(self, sql: str, args: tuple | list = (), commit: bool = False) -> sqlite3.Cursor:
+        """Run one statement under the workspace lock. close() takes the same lock, so a shutdown never
+        closes the connection while another thread is using it."""
+        with self._lock:
+            if self._closed:
+                raise StorageError("closed", "workspace is closed")
+            cur = self._db.execute(sql, args)
+            if commit:
+                self._db.commit()
+            return cur
+
     def _index_put(self, m: AssetMeta) -> None:
-        self._db.execute(
+        self._exec(
             "INSERT OR REPLACE INTO assets VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)",
             (m.id, m.project, m.name, m.created_at.isoformat(), m.asset_type.value if m.asset_type else None,
              m.source, m.prompt, " ".join(m.tags), m.engine.engine_id if m.engine else None, m.width, m.height,
              int(m.validation.compliant) if m.validation else None, m.model_dump_json()),
+            commit=True,
         )
-        self._db.commit()
 
     def rebuild_index(self) -> int:
         """Rebuild the SQLite index from sidecars (missing/corrupt index recovery)."""
         with self._lock:
-            self._db.execute("DELETE FROM assets")
+            self._exec("DELETE FROM assets")
             n = 0
             for proj in self.projects():
                 adir = self.root / proj["name"] / "assets"
@@ -212,7 +224,7 @@ class Workspace:
 
     def _locate(self, asset_id: str) -> tuple[AssetMeta, Path]:
         self.check_id(asset_id)
-        row = self._db.execute("SELECT meta FROM assets WHERE id=?", (asset_id,)).fetchone()
+        row = self._exec("SELECT meta FROM assets WHERE id=?", (asset_id,)).fetchone()
         if row:
             m = AssetMeta.model_validate_json(row[0])
             png = self._safe(m.project, "assets", f"{asset_id}.png")
@@ -258,8 +270,7 @@ class Workspace:
             m, png = self._locate(asset_id)
             png.unlink(missing_ok=True)
             self._safe(m.project, "assets", f"{asset_id}.json").unlink(missing_ok=True)
-            self._db.execute("DELETE FROM assets WHERE id=?", (asset_id,))
-            self._db.commit()
+            self._exec("DELETE FROM assets WHERE id=?", (asset_id,), commit=True)
 
     def find(self, project: str | None = None, query: str | None = None, asset_type: str | None = None,
              source: str | None = None, limit: int = 50, offset: int = 0) -> tuple[list[AssetMeta], int]:
@@ -279,8 +290,8 @@ class Workspace:
                 where.append("(name LIKE ? OR prompt LIKE ? OR tags LIKE ? OR id LIKE ?)")
                 args += [like, like, like, like]
         sql_where = (" WHERE " + " AND ".join(where)) if where else ""
-        total = self._db.execute(f"SELECT COUNT(*) FROM assets{sql_where}", args).fetchone()[0]  # noqa: S608
-        rows = self._db.execute(
+        total = self._exec(f"SELECT COUNT(*) FROM assets{sql_where}", args).fetchone()[0]  # noqa: S608
+        rows = self._exec(
             f"SELECT meta FROM assets{sql_where} ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?",  # noqa: S608
             [*args, max(1, min(limit, 500)), max(0, offset)],
         ).fetchall()
@@ -380,7 +391,10 @@ class Workspace:
         return out
 
     def close(self) -> None:
-        self._db.close()
+        with self._lock:
+            if not self._closed:
+                self._closed = True
+                self._db.close()
 
 
 def copy_tree_safe(src: Path, dst: Path) -> None:

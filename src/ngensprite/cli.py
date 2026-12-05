@@ -93,7 +93,10 @@ def serve(
     scheme = "https" if s.tls_certfile else "http"
     shown_host = "127.0.0.1" if s.host in ("0.0.0.0", "::") else s.host
     url = f"{scheme}://{shown_host}:{s.port}"
-    application = create_app(s)
+    # address the engine can reach itself on (wildcard binds listen on loopback too)
+    self_host = "127.0.0.1" if s.host in ("0.0.0.0", "localhost") else ("[::1]" if s.host in ("::", "::1") else s.host)
+    loopback = f"{scheme}://{self_host}:{s.port}"
+    application = create_app(s, loopback_url=loopback)
     write_discovery(s, url)
     typer.echo(f"NgenSprite {__version__} engine")
     typer.echo(f"  Studio:    {url}/#token={token}")

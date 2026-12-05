@@ -53,7 +53,11 @@ def find_webui() -> Path | None:
     return repo if (repo / "index.html").exists() else None
 
 
-def create_app(settings: Settings | None = None, service: EngineService | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, service: EngineService | None = None,
+               loopback_url: str | None = None) -> FastAPI:
+    """``loopback_url``: when the app is served on a real socket, MCP-over-HTTP tool calls reach the
+    REST API through it (the same path as the stdio proxy) instead of nesting an in-process ASGI
+    request inside the MCP request."""
     settings = settings or Settings()
     token = settings.resolve_token()
     svc = service or EngineService(settings)
@@ -61,8 +65,13 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
     from ..mcp import build_mcp
 
     def internal_client() -> httpx.AsyncClient:
+        headers = {"Authorization": f"Bearer {token}"}
+        if loopback_url:
+            # loopback only; a self-signed local certificate is acceptable for the engine calling itself
+            return httpx.AsyncClient(base_url=loopback_url, headers=headers, timeout=120,
+                                     verify=not loopback_url.startswith("https://"))
         return httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url=f"http://{INTERNAL_HOST}",
-                                 headers={"Authorization": f"Bearer {token}"}, timeout=120)
+                                 headers=headers, timeout=120)
 
     mcp_server = build_mcp(internal_client)
     mcp_http = mcp_server.streamable_http_app(streamable_http_path="/", stateless_http=False, json_response=False)
