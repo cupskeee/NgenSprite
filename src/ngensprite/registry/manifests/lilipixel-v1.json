@@ -70,15 +70,25 @@
   },
   "variants": [
     {
+      "id": "fp16",
+      "precision": "fp16",
+      "backends": [
+        "cuda",
+        "mps",
+        "xpu"
+      ],
+      "est_memory_mb": 2500,
+      "offload": false
+    },
+    {
       "id": "bf16",
       "precision": "bf16",
       "backends": [
         "cuda",
-        "mps",
-        "xpu",
-        "cpu"
+        "xpu"
       ],
-      "est_memory_mb": 2000
+      "est_memory_mb": 2500,
+      "offload": false
     },
     {
       "id": "fp32",
@@ -89,7 +99,8 @@
         "xpu",
         "cpu"
       ],
-      "est_memory_mb": 3000
+      "est_memory_mb": 3500,
+      "offload": false
     }
   ],
   "sources": [

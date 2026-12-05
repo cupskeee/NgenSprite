@@ -37,35 +37,39 @@ def _edge_profile(rgba: np.ndarray, axis: int) -> np.ndarray:
 
 
 def _score_period(profile: np.ndarray, period: float) -> tuple[float, float]:
-    """Return (score, best_offset) for edges aligned to a lattice with the given period."""
+    """(score, offset) for a lattice of the given period.
+
+    score = fraction of edge energy lying on the lattice, normalised against the fraction expected
+    by chance (window / period). 1.0 means every edge sits on the lattice.
+    """
     n = len(profile)
     total = profile.sum() + 1e-9
+    win = 1 if period < 6 else 3
+    base = min(0.95, win / period)
     best = (0.0, 0.0)
-    steps = max(4, int(round(period * 2)))
+    steps = max(1, int(np.ceil(period)))
     for k in range(steps):
         off = period * k / steps
-        pos = np.arange(off - 1, n, period)
+        pos = np.round(np.arange(off, n, period) - 1).astype(int)  # diff index i = edge between i and i+1
         pos = pos[(pos >= 0) & (pos < n)]
         if len(pos) < 2:
             continue
-        idx = np.round(pos).astype(int)
-        idx = np.clip(idx, 0, n - 1)
-        # tolerate +-1 px jitter at block borders
-        hits = np.maximum.reduce([profile[np.clip(idx + j, 0, n - 1)] for j in (-1, 0, 1)])
-        # expected fraction of edge energy on lattice for random edges = 3/period
-        frac = hits.sum() / total
-        baseline = min(1.0, 3.0 / period)
-        score = (frac - baseline) / (1 - baseline + 1e-9)
+        mask = np.zeros(n, dtype=bool)
+        for j in range(-(win // 2), win // 2 + 1):
+            mask[np.clip(pos + j, 0, n - 1)] = True
+        frac = profile[mask].sum() / total
+        score = (frac - base) / (1 - base)
         if score > best[0]:
-            best = (score, off)
+            best = (float(score), float(off))
     return best
 
 
 def detect_grid(rgba: np.ndarray, min_scale: float = 2.0, max_scale: float = 64.0) -> GridEstimate:
     """Estimate the logical pixel size of an up-scaled pixel-art image.
 
-    Tests fractional candidate periods (diffusion grids are rarely integral) and returns the
-    smallest period whose lattice explains most edge energy.
+    Candidate periods are fractional (diffusion grids are rarely integral). Every divisor of the
+    true period also explains all edges, so the *largest* period that still explains nearly all
+    edge energy wins; multiples of the true period only explain a fraction and lose.
     """
     h, w = rgba.shape[:2]
     if min(h, w) < 8:
@@ -76,26 +80,29 @@ def detect_grid(rgba: np.ndarray, min_scale: float = 2.0, max_scale: float = 64.
         if prof.sum() <= 1e-6:
             res.append((1.0, 0.0, 0.0))
             continue
-        hi = min(max_scale, length / 4)
-        cands = np.unique(np.round(np.concatenate([np.arange(min_scale, hi, 0.25)]), 2))
-        scored = [(p, *_score_period(prof, p)) for p in cands]
+        hi = min(max_scale, length / 3)
+        cands = np.round(np.arange(min_scale, hi + 1e-9, 0.25), 2)
+        scored = [(float(p), *_score_period(prof, float(p))) for p in cands]
         if not scored:
             res.append((1.0, 0.0, 0.0))
             continue
-        top = max(s for _, s, _ in scored)
-        if top < 0.25:
+        top = max(sc for _, sc, _ in scored)
+        if top < 0.45:
             res.append((1.0, 0.0, top))
             continue
-        # prefer the smallest period that is nearly as good as the best (multiples also score high)
-        for p, s, off in scored:
-            if s >= top * 0.85:
-                res.append((p, off, s))
-                break
+        good = [(p, sc, off) for p, sc, off in scored if sc >= top * 0.85 and sc >= 0.45]
+        p, sc, off = max(good, key=lambda t: t[0])
+        res.append((p, off, sc))
     (sx, ox, cx), (sy, oy, cy) = res
+    if sx == 1.0 and sy == 1.0:
+        return GridEstimate(1.0, 1.0, 0.0, 0.0, float(min(cx, cy)))
     if sx == 1.0 or sy == 1.0:
+        # one axis had no usable edges (e.g. horizontal stripes): assume square pixels
         s = max(sx, sy)
         sx = sy = s
-    return GridEstimate(sx, sy, ox, oy, float(min(cx, cy)) if sx > 1 else 1.0)
+    if abs(sx - sy) / max(sx, sy) < 0.1:
+        sx = sy = (sx + sy) / 2
+    return GridEstimate(sx, sy, ox, oy, float(min(cx, cy)))
 
 
 def downsample_blocks(

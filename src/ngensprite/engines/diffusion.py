@@ -46,15 +46,20 @@ class DiffusersAdapter(EngineAdapter):
 
     def build_prompt(self, req: Any) -> str:
         d = self.manifest.defaults
+        at = req.asset_type.value
+        subject = req.prompt.strip() or "a simple object"
+        single = at in ("sprite", "character", "object", "item", "icon")
         parts = [d.get("trigger", "pixel art")]
-        hint = TYPE_HINTS.get(req.asset_type.value)
+        parts.append(f"a single {subject}" if single else subject)
+        hint = TYPE_HINTS.get(at)
         if hint:
             parts.append(hint)
         if req.style:
             parts.append(f"{req.style} style")
-        parts.append(req.prompt.strip() or "a simple object")
-        if req.transparent_background and req.asset_type.value not in ("tile", "environment"):
-            parts.append("centered, isolated on a plain solid flat background")
+        if single:
+            parts.append("one object, centered, full view")
+        if req.transparent_background and single:
+            parts.append("isolated on a plain white background")
         if req.max_colors and req.max_colors <= 16:
             parts.append("limited color palette, flat colors")
         return ", ".join(p for p in parts if p)
@@ -75,6 +80,9 @@ class DiffusersAdapter(EngineAdapter):
         elif req.mode.value == "quality" and not eo.steps:
             steps = int(steps * 1.3)
         neg = eo.negative_prompt if eo.negative_prompt is not None else d.get("negative_prompt")
+        if neg is not None and eo.negative_prompt is None and req.asset_type.value in (
+                "sprite", "character", "object", "item", "icon"):
+            neg += ", multiple objects, pattern, collage, sprite sheet, grid, repeated, border, frame, scenery"
         from ..pixel.io import encode_png
 
         ref_png = [encode_png(r) for r in (refs or [])]
@@ -201,7 +209,7 @@ class DiffusersAdapter(EngineAdapter):
         images: list[np.ndarray] = []
         t0 = time.perf_counter()
         if self.lora_file and hasattr(self.pipe, "set_adapters"):
-            self.pipe.set_adapters(["pixel"], adapter_weights=[float(task.lora_scale or 1.0)])
+            self.pipe.set_adapters(["pixel"], adapter_weights=[float(1.0 if task.lora_scale is None else task.lora_scale)])
         with map_errors(ctx.device), MemoryTracker(ctx.device) as mem:
             self._set_circular(task.seamless and self.manifest.features.get("seamless") == "native-circular")
             try:

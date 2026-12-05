@@ -186,7 +186,13 @@ class ConvertRequest(Strict):
         return v
 
 
-class ValidationCheck(BaseModel):
+class Out(BaseModel):
+    """Response models: fields with defaults are always present when serialised."""
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+
+class ValidationCheck(Out):
     name: str
     passed: bool
     severity: Literal["error", "warning", "info"] = "error"
@@ -194,7 +200,7 @@ class ValidationCheck(BaseModel):
     value: Any = None
 
 
-class ValidationReport(BaseModel):
+class ValidationReport(Out):
     compliant: bool
     checks: list[ValidationCheck]
     metrics: dict[str, float] = Field(default_factory=dict)
@@ -202,13 +208,13 @@ class ValidationReport(BaseModel):
     warnings: list[str] = Field(default_factory=list)
 
 
-class EngineInfo(BaseModel):
+class EngineInfo(Out):
     engine_id: str
     version: str
     revision: str | None = None
 
 
-class AssetMeta(BaseModel):
+class AssetMeta(Out):
     format_version: int = 1
     id: str
     name: str
@@ -237,20 +243,20 @@ class AssetMeta(BaseModel):
     timings: dict[str, float] = Field(default_factory=dict)
 
 
-class JobError(BaseModel):
+class JobError(Out):
     code: str
     message: str
     retryable: bool = False
     alternatives: list[str] = Field(default_factory=list)
 
 
-class JobResult(BaseModel):
+class JobResult(Out):
     asset_ids: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)
     data: dict[str, Any] = Field(default_factory=dict)
 
 
-class Job(BaseModel):
+class Job(Out):
     id: str
     kind: JobKind
     status: JobStatus
@@ -269,7 +275,7 @@ class Job(BaseModel):
     fallbacks: list[str] = Field(default_factory=list)
 
 
-class JobAccepted(BaseModel):
+class JobAccepted(Out):
     job_id: str
     status: JobStatus
     deduplicated: bool = False

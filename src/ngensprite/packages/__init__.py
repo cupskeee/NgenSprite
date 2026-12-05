@@ -265,8 +265,14 @@ class PackageManager:
             if progress:
                 progress(base + sum(done), total, f.dest)
         if errors:
-            e = next((x for x in errors if isinstance(x, Cancelled)), errors[0])
-            if isinstance(e, (Cancelled, PackageError)):
+            # Segments stopped by a sibling's failure raise Cancelled internally; only a real user
+            # cancellation is reported as such.
+            if cancelled and cancelled():
+                raise Cancelled()
+            e = next((x for x in errors if not isinstance(x, Cancelled)), errors[0])
+            if isinstance(e, Cancelled):
+                raise Cancelled()
+            if isinstance(e, PackageError):
                 raise e
             raise PackageError("download_interrupted", f"{f.dest}: {e} (partial download kept for resume)",
                                retryable=True) from e

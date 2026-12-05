@@ -97,20 +97,24 @@ def make_seamless(rgba: np.ndarray) -> np.ndarray:
 
 
 def tile_continuity(rgba: np.ndarray) -> float:
-    """Wrap-around edge discontinuity relative to interior neighbour differences.
+    """Wrap-around seam discontinuity relative to interior pixel boundaries (lower is better).
 
-    ~1.0 means the wrap seam is as smooth as an average interior pixel boundary; large values mean
-    a visible seam. Returned as a ratio (lower is better).
+    Each row/column boundary gets a mean OKLab+alpha difference. The wrap seam is compared with the
+    strongest interior boundary of the same orientation ("the seam is no worse than any edge already
+    inside the tile"), so regular structure such as mortar lines or plank seams is not mistaken for a
+    seam. <= ~1.0 means seamless.
     """
     lab = rgb_to_oklab(rgba[..., :3]).astype(np.float64)
     alpha = rgba[..., 3:4].astype(np.float64) / 255.0
     f = np.concatenate([lab, alpha], -1)
-    inner_x = np.abs(np.diff(f, axis=1)).sum(-1).mean()
-    inner_y = np.abs(np.diff(f, axis=0)).sum(-1).mean()
+    col_bounds = np.abs(np.diff(f, axis=1)).sum(-1).mean(axis=0)  # per vertical boundary
+    row_bounds = np.abs(np.diff(f, axis=0)).sum(-1).mean(axis=1)  # per horizontal boundary
     seam_x = np.abs(f[:, 0] - f[:, -1]).sum(-1).mean()
     seam_y = np.abs(f[0, :] - f[-1, :]).sum(-1).mean()
-    inner = (inner_x + inner_y) / 2 + 1e-6
-    return float(max(seam_x, seam_y) / inner)
+    ref_x = float(col_bounds.max()) if len(col_bounds) else 0.0
+    ref_y = float(row_bounds.max()) if len(row_bounds) else 0.0
+    eps = 1e-3
+    return float(max(seam_x / (ref_x + eps), seam_y / (ref_y + eps)))
 
 
 def align_frames(frames: list[np.ndarray], anchor: str = "bottom-center") -> list[np.ndarray]:

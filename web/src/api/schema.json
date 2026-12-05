@@ -1,0 +1,1387 @@
+{
+  "$defs": {
+    "AlphaMode": {
+      "enum": [
+        "binary",
+        "graded"
+      ],
+      "title": "AlphaMode",
+      "type": "string"
+    },
+    "AssetMeta": {
+      "properties": {
+        "format_version": {
+          "default": 1,
+          "title": "Format Version",
+          "type": "integer"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "project": {
+          "title": "Project",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "asset_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssetType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "source": {
+          "default": "generated",
+          "enum": [
+            "generated",
+            "converted",
+            "imported",
+            "edited",
+            "procedural"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "updated_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Updated At"
+        },
+        "prompt": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Prompt"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "engine": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EngineInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "pipeline_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pipeline Version"
+        },
+        "request": {
+          "anyOf": [
+            {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Request"
+        },
+        "validation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ValidationReport"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "palette": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Palette",
+          "type": "array"
+        },
+        "frames": {
+          "default": 1,
+          "title": "Frames",
+          "type": "integer"
+        },
+        "frame_width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Width"
+        },
+        "frame_height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Height"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Id"
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tags",
+          "type": "array"
+        },
+        "job_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Job Id"
+        },
+        "timings": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Timings",
+          "type": "object"
+        }
+      },
+      "required": [
+        "format_version",
+        "id",
+        "name",
+        "project",
+        "file",
+        "width",
+        "height",
+        "asset_type",
+        "source",
+        "created_at",
+        "updated_at",
+        "prompt",
+        "seed",
+        "engine",
+        "pipeline_version",
+        "request",
+        "validation",
+        "palette",
+        "frames",
+        "frame_width",
+        "frame_height",
+        "parent_id",
+        "tags",
+        "job_id",
+        "timings"
+      ],
+      "title": "AssetMeta",
+      "type": "object"
+    },
+    "AssetSave": {
+      "additionalProperties": false,
+      "description": "Save an edited image (from the studio editor) as a new asset or new revision.",
+      "properties": {
+        "data": {
+          "title": "Data",
+          "type": "string"
+        },
+        "project": {
+          "default": "default",
+          "title": "Project",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "parent_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent Id"
+        },
+        "overwrite": {
+          "default": false,
+          "title": "Overwrite",
+          "type": "boolean"
+        },
+        "frames": {
+          "default": 1,
+          "maximum": 256,
+          "minimum": 1,
+          "title": "Frames",
+          "type": "integer"
+        },
+        "frame_width": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Width"
+        },
+        "frame_height": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Height"
+        },
+        "asset_type": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/AssetType"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "tags": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 32,
+          "title": "Tags",
+          "type": "array"
+        }
+      },
+      "required": [
+        "data"
+      ],
+      "title": "AssetSave",
+      "type": "object"
+    },
+    "AssetType": {
+      "enum": [
+        "sprite",
+        "character",
+        "object",
+        "item",
+        "icon",
+        "tile",
+        "tileset",
+        "environment",
+        "animation"
+      ],
+      "title": "AssetType",
+      "type": "string"
+    },
+    "AssetUpdate": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "tags": {
+          "anyOf": [
+            {
+              "items": {
+                "maxLength": 32,
+                "type": "string"
+              },
+              "maxItems": 32,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tags"
+        }
+      },
+      "title": "AssetUpdate",
+      "type": "object"
+    },
+    "BenchmarkRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "engine_id": {
+          "title": "Engine Id",
+          "type": "string"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant"
+        },
+        "quick": {
+          "default": true,
+          "title": "Quick",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "engine_id"
+      ],
+      "title": "BenchmarkRequest",
+      "type": "object"
+    },
+    "ConvertRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "image": {
+          "$ref": "#/$defs/ImageRef"
+        },
+        "width": {
+          "anyOf": [
+            {
+              "maximum": 2048,
+              "minimum": 4,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Width"
+        },
+        "height": {
+          "anyOf": [
+            {
+              "maximum": 2048,
+              "minimum": 4,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Height"
+        },
+        "palette": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 256,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette"
+        },
+        "palette_preset": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette Preset"
+        },
+        "max_colors": {
+          "anyOf": [
+            {
+              "maximum": 256,
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 16,
+          "title": "Max Colors"
+        },
+        "processing": {
+          "$ref": "#/$defs/ProcessingOptions"
+        },
+        "transparent_background": {
+          "default": false,
+          "title": "Transparent Background",
+          "type": "boolean"
+        },
+        "validate_only": {
+          "default": false,
+          "title": "Validate Only",
+          "type": "boolean"
+        },
+        "project": {
+          "default": "default",
+          "maxLength": 64,
+          "title": "Project",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idempotency Key"
+        }
+      },
+      "required": [
+        "image"
+      ],
+      "title": "ConvertRequest",
+      "type": "object"
+    },
+    "DitherMode": {
+      "enum": [
+        "none",
+        "ordered",
+        "floyd-steinberg"
+      ],
+      "title": "DitherMode",
+      "type": "string"
+    },
+    "EngineInfo": {
+      "properties": {
+        "engine_id": {
+          "title": "Engine Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        }
+      },
+      "required": [
+        "engine_id",
+        "version",
+        "revision"
+      ],
+      "title": "EngineInfo",
+      "type": "object"
+    },
+    "EngineOptions": {
+      "additionalProperties": false,
+      "description": "Engine-specific controls. Each engine advertises which of these it supports.",
+      "properties": {
+        "steps": {
+          "anyOf": [
+            {
+              "maximum": 150,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Steps"
+        },
+        "guidance": {
+          "anyOf": [
+            {
+              "maximum": 30.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Guidance"
+        },
+        "negative_prompt": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Negative Prompt"
+        },
+        "precision": {
+          "anyOf": [
+            {
+              "enum": [
+                "auto",
+                "fp32",
+                "fp16",
+                "bf16"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Precision"
+        },
+        "lora_scale": {
+          "anyOf": [
+            {
+              "maximum": 2.0,
+              "minimum": 0.0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lora Scale"
+        },
+        "native_size": {
+          "anyOf": [
+            {
+              "maximum": 2048,
+              "minimum": 16,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Native Size"
+        }
+      },
+      "title": "EngineOptions",
+      "type": "object"
+    },
+    "GenerateRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "prompt": {
+          "default": "",
+          "maxLength": 1000,
+          "title": "Prompt",
+          "type": "string"
+        },
+        "asset_type": {
+          "$ref": "#/$defs/AssetType",
+          "default": "sprite"
+        },
+        "style": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Style"
+        },
+        "width": {
+          "default": 32,
+          "maximum": 2048,
+          "minimum": 4,
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "default": 32,
+          "maximum": 2048,
+          "minimum": 4,
+          "title": "Height",
+          "type": "integer"
+        },
+        "palette": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 256,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette"
+        },
+        "palette_preset": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Palette Preset"
+        },
+        "max_colors": {
+          "anyOf": [
+            {
+              "maximum": 256,
+              "minimum": 2,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Max Colors"
+        },
+        "transparent_background": {
+          "default": true,
+          "title": "Transparent Background",
+          "type": "boolean"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "maximum": 4294967295,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Seed"
+        },
+        "variants": {
+          "default": 1,
+          "maximum": 64,
+          "minimum": 1,
+          "title": "Variants",
+          "type": "integer"
+        },
+        "reference_images": {
+          "items": {
+            "$ref": "#/$defs/ImageRef"
+          },
+          "maxItems": 4,
+          "title": "Reference Images",
+          "type": "array"
+        },
+        "reference_strength": {
+          "default": 0.6,
+          "maximum": 1.0,
+          "minimum": 0.0,
+          "title": "Reference Strength",
+          "type": "number"
+        },
+        "mode": {
+          "$ref": "#/$defs/GenerationMode",
+          "default": "auto"
+        },
+        "engine": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional engine override",
+          "title": "Engine"
+        },
+        "engine_options": {
+          "$ref": "#/$defs/EngineOptions"
+        },
+        "processing": {
+          "$ref": "#/$defs/ProcessingOptions"
+        },
+        "frames": {
+          "default": 1,
+          "description": "Animation frame count (animation assets)",
+          "maximum": 32,
+          "minimum": 1,
+          "title": "Frames",
+          "type": "integer"
+        },
+        "project": {
+          "default": "default",
+          "maxLength": 64,
+          "title": "Project",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 64,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "maxLength": 128,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idempotency Key"
+        },
+        "allow_unverified": {
+          "default": false,
+          "title": "Allow Unverified",
+          "type": "boolean"
+        }
+      },
+      "title": "GenerateRequest",
+      "type": "object"
+    },
+    "GenerationMode": {
+      "enum": [
+        "auto",
+        "fast",
+        "quality",
+        "precision",
+        "consistency",
+        "custom"
+      ],
+      "title": "GenerationMode",
+      "type": "string"
+    },
+    "ImageRef": {
+      "additionalProperties": false,
+      "description": "An input image: either an existing workspace asset or inline base64 PNG/JPEG/WebP data.",
+      "properties": {
+        "asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Id"
+        },
+        "data": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Base64 data, optionally a data: URI",
+          "title": "Data"
+        }
+      },
+      "title": "ImageRef",
+      "type": "object"
+    },
+    "InstallRequest": {
+      "additionalProperties": false,
+      "properties": {
+        "engine_id": {
+          "title": "Engine Id",
+          "type": "string"
+        },
+        "variant": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Variant"
+        },
+        "benchmark": {
+          "default": true,
+          "title": "Benchmark",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "engine_id"
+      ],
+      "title": "InstallRequest",
+      "type": "object"
+    },
+    "Job": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "$ref": "#/$defs/JobKind"
+        },
+        "status": {
+          "$ref": "#/$defs/JobStatus"
+        },
+        "progress": {
+          "default": 0.0,
+          "title": "Progress",
+          "type": "number"
+        },
+        "stage": {
+          "default": "",
+          "title": "Stage",
+          "type": "string"
+        },
+        "created_at": {
+          "format": "date-time",
+          "title": "Created At",
+          "type": "string"
+        },
+        "started_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Started At"
+        },
+        "finished_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Finished At"
+        },
+        "engine": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine"
+        },
+        "device": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Device"
+        },
+        "attempts": {
+          "default": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "idempotency_key": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Idempotency Key"
+        },
+        "request": {
+          "additionalProperties": true,
+          "title": "Request",
+          "type": "object"
+        },
+        "result": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobResult"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "error": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/JobError"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "fallbacks": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Fallbacks",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "status",
+        "progress",
+        "stage",
+        "created_at",
+        "started_at",
+        "finished_at",
+        "engine",
+        "device",
+        "attempts",
+        "idempotency_key",
+        "request",
+        "result",
+        "error",
+        "fallbacks"
+      ],
+      "title": "Job",
+      "type": "object"
+    },
+    "JobAccepted": {
+      "properties": {
+        "job_id": {
+          "title": "Job Id",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/JobStatus"
+        },
+        "deduplicated": {
+          "default": false,
+          "title": "Deduplicated",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "job_id",
+        "status",
+        "deduplicated"
+      ],
+      "title": "JobAccepted",
+      "type": "object"
+    },
+    "JobError": {
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "retryable": {
+          "default": false,
+          "title": "Retryable",
+          "type": "boolean"
+        },
+        "alternatives": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Alternatives",
+          "type": "array"
+        }
+      },
+      "required": [
+        "code",
+        "message",
+        "retryable",
+        "alternatives"
+      ],
+      "title": "JobError",
+      "type": "object"
+    },
+    "JobKind": {
+      "enum": [
+        "generate",
+        "convert",
+        "install",
+        "benchmark"
+      ],
+      "title": "JobKind",
+      "type": "string"
+    },
+    "JobResult": {
+      "properties": {
+        "asset_ids": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Asset Ids",
+          "type": "array"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        },
+        "data": {
+          "additionalProperties": true,
+          "title": "Data",
+          "type": "object"
+        }
+      },
+      "required": [
+        "asset_ids",
+        "warnings",
+        "data"
+      ],
+      "title": "JobResult",
+      "type": "object"
+    },
+    "JobStatus": {
+      "enum": [
+        "queued",
+        "running",
+        "succeeded",
+        "failed",
+        "cancelled"
+      ],
+      "title": "JobStatus",
+      "type": "string"
+    },
+    "ProcessingOptions": {
+      "additionalProperties": false,
+      "properties": {
+        "outline": {
+          "default": false,
+          "title": "Outline",
+          "type": "boolean"
+        },
+        "outline_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Outline Color"
+        },
+        "dither": {
+          "$ref": "#/$defs/DitherMode",
+          "default": "none"
+        },
+        "seamless": {
+          "default": false,
+          "title": "Seamless",
+          "type": "boolean"
+        },
+        "remove_background": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Remove Background"
+        },
+        "alpha_mode": {
+          "$ref": "#/$defs/AlphaMode",
+          "default": "binary"
+        },
+        "repair": {
+          "default": true,
+          "title": "Repair",
+          "type": "boolean"
+        }
+      },
+      "title": "ProcessingOptions",
+      "type": "object"
+    },
+    "ProjectCreate": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ProjectCreate",
+      "type": "object"
+    },
+    "ValidationCheck": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "passed": {
+          "title": "Passed",
+          "type": "boolean"
+        },
+        "severity": {
+          "default": "error",
+          "enum": [
+            "error",
+            "warning",
+            "info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "detail": {
+          "default": "",
+          "title": "Detail",
+          "type": "string"
+        },
+        "value": {
+          "default": null,
+          "title": "Value"
+        }
+      },
+      "required": [
+        "name",
+        "passed",
+        "severity",
+        "detail",
+        "value"
+      ],
+      "title": "ValidationCheck",
+      "type": "object"
+    },
+    "ValidationReport": {
+      "properties": {
+        "compliant": {
+          "title": "Compliant",
+          "type": "boolean"
+        },
+        "checks": {
+          "items": {
+            "$ref": "#/$defs/ValidationCheck"
+          },
+          "title": "Checks",
+          "type": "array"
+        },
+        "metrics": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "title": "Metrics",
+          "type": "object"
+        },
+        "repaired": {
+          "default": false,
+          "title": "Repaired",
+          "type": "boolean"
+        },
+        "warnings": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "compliant",
+        "checks",
+        "metrics",
+        "repaired",
+        "warnings"
+      ],
+      "title": "ValidationReport",
+      "type": "object"
+    }
+  },
+  "title": "NgenSprite contracts"
+}

@@ -1,0 +1,929 @@
+{
+ "generator_version": "1.0.0",
+ "cases": [
+  {
+   "asset_type": "sprite",
+   "prompt": "green slime monster",
+   "width": 32,
+   "height": 32,
+   "seed": 1,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "c2841a5c868fdd5fe5c9868cf5ecee767fcc5411e76d72822fc1458d58f9ff3b",
+   "info": {
+    "generator": "sprite",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "sprite",
+   "prompt": "purple bat",
+   "width": 32,
+   "height": 32,
+   "seed": 2,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "3811c2c0739efb3f3c1f8d73dad8477f2412e0b9d1ac43d773358ea2f9114f75",
+   "info": {
+    "generator": "sprite",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "sprite",
+   "prompt": "",
+   "width": 16,
+   "height": 16,
+   "seed": 0,
+   "frames": 1,
+   "out_width": 16,
+   "out_height": 16,
+   "sha256": "24bd9096cd8ddd8420fca4f13554ddd6f112de42ccc06d3bedff059bb90199d4",
+   "info": {
+    "generator": "sprite",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "sprite",
+   "prompt": "fire spirit with blue spots",
+   "width": 24,
+   "height": 24,
+   "seed": 4294967295,
+   "frames": 1,
+   "out_width": 24,
+   "out_height": 24,
+   "sha256": "eed30e0f7e263528d1ee21be7670e746915a08a557c0d07e73db22ad1d94e68c",
+   "info": {
+    "generator": "sprite",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "sprite",
+   "prompt": "tiny",
+   "width": 4,
+   "height": 4,
+   "seed": 3,
+   "frames": 1,
+   "out_width": 4,
+   "out_height": 4,
+   "sha256": "98ddf1b26e2686586950bb14c4cfe79c207f6c1612862cb4b4e162a21edf8530",
+   "info": {
+    "generator": "sprite",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "sprite",
+   "prompt": "knight hero",
+   "width": 32,
+   "height": 32,
+   "seed": 9,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "98830e25c27924341074b9e0319409c6a8e6c7e4bd353e62853bf13579542693",
+   "info": {
+    "generator": "sprite",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "sprite",
+   "prompt": "golden key",
+   "width": 16,
+   "height": 16,
+   "seed": 9,
+   "frames": 1,
+   "out_width": 16,
+   "out_height": 16,
+   "sha256": "91fb722b9a6c23d5b4b06c8d283d2e2d16c283edbd1beefcc8683487efdba021",
+   "info": {
+    "generator": "sprite",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "knight",
+   "width": 32,
+   "height": 32,
+   "seed": 1,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "98830e25c27924341074b9e0319409c6a8e6c7e4bd353e62853bf13579542693",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "wizard",
+   "width": 32,
+   "height": 32,
+   "seed": 2,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "6f06f52791c443b6a85ec4b86ce9d7808183f22a3e177d99c8b396e9bfa9a5cb",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "red witch",
+   "width": 24,
+   "height": 32,
+   "seed": 3,
+   "frames": 1,
+   "out_width": 24,
+   "out_height": 32,
+   "sha256": "9eef3d9f52d94212828d59b2de0e91029fd39e2996a54b56baf76c7f816f00af",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "ninja rogue",
+   "width": 13,
+   "height": 21,
+   "seed": 4,
+   "frames": 1,
+   "out_width": 13,
+   "out_height": 21,
+   "sha256": "1c206e93c78ed938adabccf4462906398d5470c8f114253eac992ab884d7901f",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "king",
+   "width": 48,
+   "height": 48,
+   "seed": 5,
+   "frames": 1,
+   "out_width": 48,
+   "out_height": 48,
+   "sha256": "55d7b1943194602a77a8328607c329b574657c209880ddb37605151fc2988d0b",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "robot",
+   "width": 32,
+   "height": 32,
+   "seed": 6,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "f472e381ea200c776cebed2efb7424f355cac038f6d9b20493edd90449e2ce65",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "zombie villager",
+   "width": 32,
+   "height": 32,
+   "seed": 7,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "b4fbe2ecaaf9e08b74b9367e6e30405b63d123e663b3f77cec1f20a1be6c1e28",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "pirate captain",
+   "width": 20,
+   "height": 28,
+   "seed": 8,
+   "frames": 1,
+   "out_width": 20,
+   "out_height": 28,
+   "sha256": "b708028ac696076955ddd21f178b32fb54afd3d9b33b3810840e3abd03572da6",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "skeleton archer",
+   "width": 64,
+   "height": 64,
+   "seed": 11,
+   "frames": 1,
+   "out_width": 64,
+   "out_height": 64,
+   "sha256": "5ec7bf97bbf2bb3e8656dc3853a96231d86ce6a7059222e4e69f3fafa43f383f",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "character",
+   "prompt": "a random person",
+   "width": 32,
+   "height": 32,
+   "seed": 12,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "a1795244a9cfee4bb6407b236d4a87816c86d5b2f50a999cd83a68386b609847",
+   "info": {
+    "generator": "character",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "red health potion",
+   "width": 16,
+   "height": 16,
+   "seed": 5,
+   "frames": 1,
+   "out_width": 16,
+   "out_height": 16,
+   "sha256": "0f5618229214ff9c308f592466f51688ff06231d7e747cb4685af1c735b232f4",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "iron sword",
+   "width": 32,
+   "height": 32,
+   "seed": 6,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "319fab0bd30aac5eb8eeceb63eac07f1a0b071bef3095969694162d58c1764d1",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "icon",
+   "prompt": "blue gem",
+   "width": 16,
+   "height": 16,
+   "seed": 7,
+   "frames": 1,
+   "out_width": 16,
+   "out_height": 16,
+   "sha256": "0e46a38822a6ba66f79b031aae6845287f7af78198c61eb28b3b9fbd86a28e53",
+   "info": {
+    "generator": "icon",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "gold coin",
+   "width": 16,
+   "height": 16,
+   "seed": 8,
+   "frames": 1,
+   "out_width": 16,
+   "out_height": 16,
+   "sha256": "32cb9a4c068f8fab7255146c31bfc79651b7d8f249ea544c28ae97bde3274f66",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "wooden shield",
+   "width": 32,
+   "height": 32,
+   "seed": 9,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "dcc14c2ac743e576d19672bca8fc987a38b09e0ac5ddac3198f80dd6f6d97e76",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "mushroom",
+   "width": 32,
+   "height": 32,
+   "seed": 10,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "6d3d5d666ec951729c6e8e0547797eb8b0879947492f72b2a71309852b3837f2",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "golden key",
+   "width": 32,
+   "height": 32,
+   "seed": 11,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "25d156606cb3194b5c1a058e98b9fb87dc4df9fbb4e45cc095a691dd8ac427fa",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "yellow star",
+   "width": 24,
+   "height": 24,
+   "seed": 12,
+   "frames": 1,
+   "out_width": 24,
+   "out_height": 24,
+   "sha256": "95efda9c0b8b52a9eeabce2adbd383530d93e23aeab7f79ac935ef8e5be03dbd",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "apple",
+   "width": 20,
+   "height": 20,
+   "seed": 13,
+   "frames": 1,
+   "out_width": 20,
+   "out_height": 20,
+   "sha256": "6b9bc6bd224401ab20480d13a766c474254b0e2e3ff2dca6d3f9041396e4f9e2",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "treasure chest",
+   "width": 32,
+   "height": 24,
+   "seed": 14,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 24,
+   "sha256": "ba48028b0db09e6bbfc205d64cfa674df1a2abdfc5892d7b9529fe57a8bf6a89",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "bomb",
+   "width": 16,
+   "height": 16,
+   "seed": 15,
+   "frames": 1,
+   "out_width": 16,
+   "out_height": 16,
+   "sha256": "82e233adfe4d6c7ae15f79b768d3cdf694ed291fd54a2867f9eefa1179404980",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "purple spellbook",
+   "width": 32,
+   "height": 32,
+   "seed": 16,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "1e301aecb0caea85acbe107c17344fd8015ecec028d502ba05d14c1fb90dfae3",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "magic staff",
+   "width": 32,
+   "height": 32,
+   "seed": 17,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "4132a0e31764495465c528f4a2a296c8753ba5095f52bcb4b3c2ed18662210ad",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "battle axe",
+   "width": 32,
+   "height": 32,
+   "seed": 18,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "8a852361c904ecbe76994f242ba8d1eaa4b95b3bf0d1f51a1af41825e1f8af27",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "heart",
+   "width": 13,
+   "height": 21,
+   "seed": 19,
+   "frames": 1,
+   "out_width": 13,
+   "out_height": 21,
+   "sha256": "1460d577ea9e70f64a0a73a7b16546a1d4aeffd3f7f13520d7ddb94c0e583ac2",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "item",
+   "prompt": "unknown thing",
+   "width": 32,
+   "height": 32,
+   "seed": 20,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "8d9a56ab6412414bed2dec008a5fe077bda584fe9902264e3745743e5bc5340a",
+   "info": {
+    "generator": "item",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "object",
+   "prompt": "steel shield",
+   "width": 32,
+   "height": 32,
+   "seed": 21,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "c77400fc1e9b0e440b1fd3c2c2a63751069d2a696a4fd07dcced055d31ed76bc",
+   "info": {
+    "generator": "object",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "object",
+   "prompt": "rock golem",
+   "width": 32,
+   "height": 32,
+   "seed": 22,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "a64087d4f2c4f098d960847f2111c117dc96a9a3ee4004cb94be7b2435306d34",
+   "info": {
+    "generator": "object",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "grass",
+   "width": 32,
+   "height": 32,
+   "seed": 1,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "0f54d9ae2082caf4dec6925ece8dfd3c2230385480cbbc8792da89329392f89f",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "brick wall",
+   "width": 32,
+   "height": 32,
+   "seed": 2,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "b20a37abbfbf3766b71b0a0e9031462c31577476358bb8a9ffadd55bc2bac42b",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "cobblestone",
+   "width": 32,
+   "height": 32,
+   "seed": 3,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "8fa5b5d04d6d330752b846ddae4ce026a521fa0e646829398e737825d44b5d55",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "water",
+   "width": 32,
+   "height": 32,
+   "seed": 4,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "6906dba6a2f014c2c181a6be136182969c0f8d88d81ef6a41d011835047e0952",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "wooden planks",
+   "width": 32,
+   "height": 32,
+   "seed": 5,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "fea538b2fc8807532fc66f3e221886f1daa3df331239756a7b690c9a2dbcef4e",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "lava",
+   "width": 16,
+   "height": 16,
+   "seed": 6,
+   "frames": 1,
+   "out_width": 16,
+   "out_height": 16,
+   "sha256": "a2bb83c5d193709d1b8758b4bb787df7ed6cffb85fb548e3358c44b53d1508c9",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "sand",
+   "width": 13,
+   "height": 21,
+   "seed": 7,
+   "frames": 1,
+   "out_width": 13,
+   "out_height": 21,
+   "sha256": "8355eafa49c220fef3d6bf9398b7a13cc300454c6c1caebae803cdea2cffc6cb",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "snow",
+   "width": 24,
+   "height": 24,
+   "seed": 8,
+   "frames": 1,
+   "out_width": 24,
+   "out_height": 24,
+   "sha256": "0b15ca460c25c0a3d269d4b372a34c89bf2cc9af68ce876d07db296c5dcc68c5",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "ice",
+   "width": 32,
+   "height": 32,
+   "seed": 9,
+   "frames": 1,
+   "out_width": 32,
+   "out_height": 32,
+   "sha256": "b3347a91e69f8497e757e5a605c006e2415fc1161319d84e17ffb3c65e673079",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "stone",
+   "width": 64,
+   "height": 64,
+   "seed": 10,
+   "frames": 1,
+   "out_width": 64,
+   "out_height": 64,
+   "sha256": "fceee19df2d3fbd768196d32f15b6de0c8ad6f869366f83652669f19c47124f5",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tile",
+   "prompt": "dirt",
+   "width": 8,
+   "height": 8,
+   "seed": 11,
+   "frames": 1,
+   "out_width": 8,
+   "out_height": 8,
+   "sha256": "34950bc2b8cdd6b41fa18104a0108fe15363114ae21fa82015406ea282bedc10",
+   "info": {
+    "generator": "tile",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "tileset",
+   "prompt": "grass and dirt",
+   "width": 16,
+   "height": 16,
+   "seed": 1,
+   "frames": 1,
+   "out_width": 64,
+   "out_height": 64,
+   "sha256": "8f46c69705ea196c39e56f6a4bcc00278b377705e167c96615b71c6cab8aecce",
+   "info": {
+    "generator": "tileset",
+    "generator_version": "1.0.0",
+    "frames": 16,
+    "columns": 4,
+    "frame_names": [
+     "wang_00",
+     "wang_01",
+     "wang_02",
+     "wang_03",
+     "wang_04",
+     "wang_05",
+     "wang_06",
+     "wang_07",
+     "wang_08",
+     "wang_09",
+     "wang_10",
+     "wang_11",
+     "wang_12",
+     "wang_13",
+     "wang_14",
+     "wang_15"
+    ],
+    "layout": "wang-corner-4x4"
+   }
+  },
+  {
+   "asset_type": "tileset",
+   "prompt": "sand water",
+   "width": 12,
+   "height": 12,
+   "seed": 2,
+   "frames": 1,
+   "out_width": 48,
+   "out_height": 48,
+   "sha256": "6172da944ebd108e8f4e3e26f79e68eb4f45d8248185d6005be67889a50d6d07",
+   "info": {
+    "generator": "tileset",
+    "generator_version": "1.0.0",
+    "frames": 16,
+    "columns": 4,
+    "frame_names": [
+     "wang_00",
+     "wang_01",
+     "wang_02",
+     "wang_03",
+     "wang_04",
+     "wang_05",
+     "wang_06",
+     "wang_07",
+     "wang_08",
+     "wang_09",
+     "wang_10",
+     "wang_11",
+     "wang_12",
+     "wang_13",
+     "wang_14",
+     "wang_15"
+    ],
+    "layout": "wang-corner-4x4"
+   }
+  },
+  {
+   "asset_type": "environment",
+   "prompt": "forest at sunset",
+   "width": 160,
+   "height": 90,
+   "seed": 3,
+   "frames": 1,
+   "out_width": 160,
+   "out_height": 90,
+   "sha256": "042cd45ccc9147129a610cc16f77ecd1c5bce800facd554d6c28089fb748acff",
+   "info": {
+    "generator": "environment",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "environment",
+   "prompt": "night snow",
+   "width": 160,
+   "height": 90,
+   "seed": 4,
+   "frames": 1,
+   "out_width": 160,
+   "out_height": 90,
+   "sha256": "bd4b4dd0b6d49718e3c21b92af27f587a3c7fc2d5133b278c09fa3659bd6d2b1",
+   "info": {
+    "generator": "environment",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "environment",
+   "prompt": "desert dunes",
+   "width": 96,
+   "height": 54,
+   "seed": 5,
+   "frames": 1,
+   "out_width": 96,
+   "out_height": 54,
+   "sha256": "0055515274f24d74788fc325ceb42da7b43eb08fce59dab5f33e3e16689762f7",
+   "info": {
+    "generator": "environment",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "environment",
+   "prompt": "ocean beach",
+   "width": 64,
+   "height": 36,
+   "seed": 6,
+   "frames": 1,
+   "out_width": 64,
+   "out_height": 36,
+   "sha256": "2437bd765677eee13624f8121f3b7653d712e14224370e3ee25445e7a77c42a8",
+   "info": {
+    "generator": "environment",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "environment",
+   "prompt": "dark cave",
+   "width": 80,
+   "height": 48,
+   "seed": 7,
+   "frames": 1,
+   "out_width": 80,
+   "out_height": 48,
+   "sha256": "40922b0bf5aaf6f0b29166599bbfd9442c0cf4a2d26b5789d04928a065de4c39",
+   "info": {
+    "generator": "environment",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "environment",
+   "prompt": "plains",
+   "width": 33,
+   "height": 17,
+   "seed": 8,
+   "frames": 1,
+   "out_width": 33,
+   "out_height": 17,
+   "sha256": "eb1fad48de6ad0ae31d8a057092142dce8b6d58c4c13b6cb3df4ac382873323a",
+   "info": {
+    "generator": "environment",
+    "generator_version": "1.0.0"
+   }
+  },
+  {
+   "asset_type": "animation",
+   "prompt": "knight",
+   "width": 32,
+   "height": 32,
+   "seed": 3,
+   "frames": 4,
+   "out_width": 128,
+   "out_height": 32,
+   "sha256": "bad6af77881adfac208ac0af5394eee8c6c1241a65becb36eb43b8a9175bd38c",
+   "info": {
+    "generator": "animation",
+    "generator_version": "1.0.0",
+    "frames": 4,
+    "columns": 4,
+    "animation": "walk"
+   }
+  },
+  {
+   "asset_type": "animation",
+   "prompt": "slime",
+   "width": 24,
+   "height": 24,
+   "seed": 3,
+   "frames": 4,
+   "out_width": 96,
+   "out_height": 24,
+   "sha256": "7e0cab48fc2e698ce6653033ccc88d5e40501252fc46639c145226aadcee65b8",
+   "info": {
+    "generator": "animation",
+    "generator_version": "1.0.0",
+    "frames": 4,
+    "columns": 4,
+    "animation": "idle"
+   }
+  },
+  {
+   "asset_type": "animation",
+   "prompt": "wizard",
+   "width": 16,
+   "height": 24,
+   "seed": 5,
+   "frames": 6,
+   "out_width": 96,
+   "out_height": 24,
+   "sha256": "bde49abb6e22ce49d20b6acde80504cb5f78edd661498045a45f5c256380d595",
+   "info": {
+    "generator": "animation",
+    "generator_version": "1.0.0",
+    "frames": 6,
+    "columns": 6,
+    "animation": "walk"
+   }
+  },
+  {
+   "asset_type": "animation",
+   "prompt": "  Green Slime  ",
+   "width": 24,
+   "height": 24,
+   "seed": 3,
+   "frames": 2,
+   "out_width": 48,
+   "out_height": 24,
+   "sha256": "1a4aa056813772fccdf97e7a1c0a7a62e5f345946026e912faa6f36a895e4bac",
+   "info": {
+    "generator": "animation",
+    "generator_version": "1.0.0",
+    "frames": 2,
+    "columns": 2,
+    "animation": "idle"
+   }
+  }
+ ]
+}

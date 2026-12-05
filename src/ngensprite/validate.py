@@ -13,14 +13,14 @@ from PIL import Image
 
 from .pixel.background import clean_alpha
 from .pixel.effects import frame_consistency, split_sheet, tile_continuity
-from .pixel.grid import detect_grid, downsample_blocks
+from .pixel.grid import detect_grid, downsample_blocks, is_single_color_per_cell
 from .pixel.io import encode_png
 from .pixel.palette import map_to_palette, quantize
 from .pixel.pipeline import OutputContract
 from .schemas import ValidationCheck, ValidationReport
 
 # Provisional thresholds: recorded as warnings until benchmarks establish release values (spec §11).
-TILE_SEAM_RATIO_WARN = 1.6
+TILE_SEAM_RATIO_WARN = 1.25
 FRAME_DRIFT_WARN_PX = 2.0
 
 
@@ -50,16 +50,24 @@ def validate(img: np.ndarray, c: OutputContract, asset_type: str | None = None) 
         checks.append(ValidationCheck(name="palette", passed=len(colors) <= c.max_colors, value=len(colors),
                                       detail=f"{len(colors)} colours (limit {c.max_colors})"))
 
-    # one colour per logical pixel: the native image must not itself be an up-scaled grid
-    if min(h, w) >= 16:
+    # one colour per logical pixel: an exact integer up-scale means the logical resolution is lower than
+    # declared (error); a softer lattice found by the heuristic grid detector is only a warning.
+    exact = 0
+    if len(colors) >= 3:
+        for sc in range(2, 9):
+            if h % sc == 0 and w % sc == 0 and is_single_color_per_cell(img, sc):
+                exact = sc
+    checks.append(ValidationCheck(
+        name="pixel_grid", passed=exact == 0, value=exact or 1,
+        detail=f"image is an exact {exact}x up-scale of a smaller grid" if exact else "one colour per logical pixel"))
+    if min(h, w) >= 16 and not exact:
         est = detect_grid(img)
-        fake = (not est.is_native) and est.confidence > 0.6 and est.scale_x >= 2 and est.scale_y >= 2
+        soft = (not est.is_native) and est.confidence > 0.8 and est.scale_x >= 3 and est.scale_y >= 3
         metrics["grid_scale"] = float(est.scale_x)
-        checks.append(ValidationCheck(
-            name="pixel_grid", passed=not fake, value=round(est.scale_x, 2),
-            detail="output contains up-scaled pseudo-pixels" if fake else "one colour per logical pixel"))
-    else:
-        checks.append(ValidationCheck(name="pixel_grid", passed=True, detail="one colour per logical pixel"))
+        if soft:
+            checks.append(ValidationCheck(name="pixel_grid_heuristic", passed=False, severity="warning",
+                                          value=round(est.scale_x, 2),
+                                          detail=f"pixel clusters look like a {est.scale_x:.1f}x grid"))
 
     uniq_a = np.unique(alpha)
     if c.alpha_mode == "binary":

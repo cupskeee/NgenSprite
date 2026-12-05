@@ -68,7 +68,7 @@ class LiliPixelAdapter(EngineAdapter):
             raise EngineError("not_installed", "LiliPixel weights are not installed")
         root = ctx.model_dir
         variant = self.manifest.variant(ctx.variant)
-        prec = variant.precision if variant else "bf16"
+        prec = variant.precision if variant else ("fp32" if ctx.device == "cpu" else "fp16")
         self.dtype = {"bf16": torch.bfloat16, "fp16": torch.float16, "fp32": torch.float32}[prec]
         self.device = ctx.device
         with map_errors(ctx.device):
