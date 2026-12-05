@@ -1,1 +1,12 @@
-placeholder
+NgenSprite
+Copyright 2026 NgenSprite contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+Vendored, re-implemented model architectures (no upstream code is executed at runtime):
+- src/ngensprite/engines/lilipixel/model.py re-implements the LiliPixel V1 diffusion transformer
+  (Pinkstack/LiliPixel-V1-190M, OpenMDW-1.1) and the voyage-4-nano bidirectional Qwen3 encoder
+  wrapper (MongoDB/voyage-4-nano, Apache-2.0).
+
+Model weights are NOT distributed with this project. They are downloaded on explicit user request
+from their upstream repositories under their own licenses; see docs/LICENSES.md.

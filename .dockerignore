@@ -1,0 +1,8 @@
+.git
+.venv
+web/node_modules
+web/dist
+src/ngensprite/webui
+**/__pycache__
+benchmarks/results
+*.safetensors

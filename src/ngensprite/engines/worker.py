@@ -131,8 +131,6 @@ class DeviceWorker:
     def _ensure(self) -> None:
         if self._proc is not None and self._proc.is_alive():
             return
-        if self._proc is not None:
-            self.restarts += 1
         parent, child = self._ctx.Pipe()
         self._proc = self._ctx.Process(target=_worker_main, args=(self.device, child, self._cancel,
                                                                   self.manifests_json),
@@ -160,12 +158,14 @@ class DeviceWorker:
                         if not self._proc.is_alive():
                             code = self._proc.exitcode
                             self._proc = None
+                            self.restarts += 1
                             raise WorkerCrashed(f"inference worker on {self.device} exited (code {code})")
                         continue
                     try:
                         msg = self._conn.recv()
                     except (EOFError, OSError) as e:
                         self._proc = None
+                        self.restarts += 1
                         raise WorkerCrashed(f"inference worker on {self.device} disconnected") from e
                     t = msg.get("type")
                     if t == "progress":

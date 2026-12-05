@@ -190,7 +190,7 @@ class PackageManager:
                             mode = "ab" if have else "wb"
                             last = 0.0
                             with part.open(mode) as fh:
-                                for chunk in r.iter_bytes(CHUNK):
+                                for chunk in r.iter_bytes():
                                     if cancelled and cancelled():
                                         raise Cancelled()
                                     fh.write(chunk)
@@ -243,7 +243,7 @@ class PackageManager:
                         raise PackageError("download_failed", f"HTTP {r.status_code} (range) for {f.dest}",
                                            retryable=r.status_code >= 500 or r.status_code == 429)
                     with parts[i].open("ab") as fh:
-                        for chunk in r.iter_bytes(CHUNK):
+                        for chunk in r.iter_bytes():
                             if stop.is_set() or (cancelled and cancelled()):
                                 raise Cancelled()
                             fh.write(chunk)

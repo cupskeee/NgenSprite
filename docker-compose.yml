@@ -1,0 +1,16 @@
+services:
+  ngensprite:
+    build: .
+    image: ngensprite:local
+    ports:
+      - "127.0.0.1:7860:7860"   # loopback only; put a TLS reverse proxy in front for LAN access
+    environment:
+      # Host names clients use to reach the engine (Host header validation)
+      NGENSPRITE_ALLOWED_HOSTS: "localhost,127.0.0.1"
+    volumes:
+      - ngensprite-data:/data      # workspace, token, job history
+      - ngensprite-models:/models  # shared model cache
+    restart: unless-stopped
+volumes:
+  ngensprite-data:
+  ngensprite-models:
