@@ -8,13 +8,11 @@
 from __future__ import annotations
 
 import hmac
-from collections.abc import Awaitable, Callable
 from urllib.parse import urlsplit
 
-from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse, Response
-from starlette.types import ASGIApp, Receive, Scope, Send
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from ..config import Settings
 
@@ -44,9 +42,12 @@ def token_ok(supplied: str | None, token: str) -> bool:
     return bool(supplied) and hmac.compare_digest(supplied.encode(), token.encode())  # type: ignore[union-attr]
 
 
-class SecurityMiddleware(BaseHTTPMiddleware):
+class SecurityMiddleware:
+    """Pure ASGI middleware (no BaseHTTPMiddleware): streaming responses such as MCP Streamable HTTP
+    and SSE pass through untouched; only the response-start message gets security headers."""
+
     def __init__(self, app: ASGIApp, settings: Settings, token: str) -> None:
-        super().__init__(app)
+        self.app = app
         self.s = settings
         self.token = token
         self.hosts = allowed_hosts(settings)
@@ -61,7 +62,7 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         host = request.headers.get("host", "")
         return (o.netloc.lower() == host.lower()) and _host_only(o.netloc) in self.hosts
 
-    async def dispatch(self, request: Request, call_next: Callable[[Request], Awaitable[Response]]) -> Response:
+    def _reject(self, request: Request) -> Response | None:
         host = _host_only(request.headers.get("host", ""))
         if host not in self.hosts:
             return JSONResponse({"error": {"code": "invalid_host", "message": "Host header not allowed"}},
@@ -82,24 +83,44 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         elif request.method in UNSAFE and not self._origin_ok(request):
             return JSONResponse({"error": {"code": "invalid_origin", "message": "cross-origin request refused"}},
                                 status_code=403)
-        response = await call_next(request)
-        h = response.headers
-        h.setdefault("X-Content-Type-Options", "nosniff")
-        h.setdefault("Referrer-Policy", "no-referrer")
-        h.setdefault("X-Frame-Options", "DENY")
-        h.setdefault("Cross-Origin-Opener-Policy", "same-origin")
+        return None
+
+    def _headers(self, path: str) -> list[tuple[bytes, bytes]]:
+        h = [(b"x-content-type-options", b"nosniff"), (b"referrer-policy", b"no-referrer"),
+             (b"x-frame-options", b"DENY"), (b"cross-origin-opener-policy", b"same-origin")]
         if not path.startswith("/api/") and not path.startswith("/mcp"):
             # cross-origin isolation enables multithreaded WASM for in-browser inference
-            h.setdefault("Cross-Origin-Embedder-Policy", "require-corp")
-            h.setdefault("Cross-Origin-Resource-Policy", "same-origin")
-            h.setdefault("Content-Security-Policy",
-                         "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
-                         "script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co "
-                         "https://*.hf.co https://cdn-lfs.huggingface.co; worker-src 'self' blob:; "
-                         "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+            h += [(b"cross-origin-embedder-policy", b"require-corp"),
+                  (b"cross-origin-resource-policy", b"same-origin"),
+                  (b"content-security-policy", CSP.encode())]
         if self.s.tls_certfile:
-            h.setdefault("Strict-Transport-Security", "max-age=31536000")
-        return response
+            h.append((b"strict-transport-security", b"max-age=31536000"))
+        return h
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request = Request(scope)
+        rejection = self._reject(request)
+        if rejection is not None:
+            await rejection(scope, receive, send)
+            return
+        extra = self._headers(scope.get("path", ""))
+
+        async def send_with_headers(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                existing = {k.lower() for k, _ in message.get("headers", [])}
+                message["headers"] = list(message.get("headers", [])) + [(k, v) for k, v in extra if k not in existing]
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+CSP = ("default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
+       "script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co "
+       "https://*.hf.co https://cdn-lfs.huggingface.co; worker-src 'self' blob:; "
+       "frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 
 
 class BodyLimitMiddleware:
