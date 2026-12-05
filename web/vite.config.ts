@@ -9,7 +9,10 @@ export default defineConfig({
   build: { outDir: 'dist', assetsDir: 'assets-ui', sourcemap: true, target: 'es2022', chunkSizeWarningLimit: 4000 },
   worker: { format: 'es' },
   optimizeDeps: { exclude: ['onnxruntime-web'] },
+  // Cross-origin isolation (multithreaded WASM). Static hosts should send the same two headers.
+  preview: { headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' } },
   server: {
+    headers: { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp' },
     port: 5173,
     proxy: { '/api': 'http://127.0.0.1:7860', '/mcp': 'http://127.0.0.1:7860' },
   },

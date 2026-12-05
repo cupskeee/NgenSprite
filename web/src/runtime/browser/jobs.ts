@@ -3,7 +3,7 @@
 import type { ValidationReport } from '../../api/types.gen';
 import type { AssetMeta, ConvertRequest, GenerateRequest, Job, JobAccepted } from '../types';
 import { decodeImage } from './decode';
-import { type LiliTask, LiliError, LiliOnnx, type LiliVariant, pickVariant, translate as liliTranslate } from './lili';
+import { candidateVariants, type LiliTask, LiliError, LiliOnnx, type LiliVariant, pickVariant, translate as liliTranslate } from './lili';
 import { BROWSER_ENGINES, LILIPIXEL_ONNX, PROCEDURAL } from './manifest';
 import { DownloadError, ModelStore } from './modelstore';
 import { type Img, uniqueOpaqueColors as uniqueColors } from './pixel/image';
@@ -81,6 +81,7 @@ export class JobRunner {
   private lanes: Record<string, string[]> = { inference: [], install: [] };
   private running: Record<string, boolean> = { inference: false, install: false };
   private lili: LiliOnnx | null = null;
+  private crashReject: ((e: unknown) => void) | null = null;
   private liliStore: ModelStore | null = null;
 
   constructor(private store: Store, private post: (job: Job) => void) {}
@@ -200,8 +201,8 @@ export class JobRunner {
     let variant: string | null = 'cpu';
     if (m.id === LILIPIXEL_ONNX.id) {
       if (!(await (await this.modelStore()).isInstalled())) throw new JobError('not_installed', `${engineId} is not installed`, 409);
-      variant = await pickVariant();
-      device = variant.startsWith('webgpu') ? 'webgpu' : 'wasm';
+      variant = 'auto'; // the benchmark measures every candidate backend and keeps the fastest
+      device = 'auto';
     }
     const job = newJob('benchmark', { engine_id: engineId, variant, quick: true, device }, null);
     job.engine = engineId;
@@ -324,13 +325,20 @@ export class JobRunner {
     job.stage = 'starting';
     await this.save(job);
     try {
-      let result: Job['result'];
-      if (job.kind === 'generate') result = await this.runGenerate(job);
-      else if (job.kind === 'convert') result = await this.runConvert(job);
-      else if (job.kind === 'install') result = await this.runInstall(job);
-      else result = await this.runBenchmark(job);
+      // An uncaught error inside ONNX Runtime can leave its promises pending forever; failRunning()
+      // (called from the worker's error/unhandledrejection handlers) rejects this race instead.
+      const crash = new Promise<never>((_, reject) => {
+        if (job.kind !== 'install') this.crashReject = reject;
+      });
+      const work = job.kind === 'generate' ? this.runGenerate(job)
+        : job.kind === 'convert' ? this.runConvert(job)
+          : job.kind === 'install' ? this.runInstall(job) : this.runBenchmark(job);
+      crash.catch(() => {}); // never surfaces as an unhandled rejection once the race has settled
+      const result = await Promise.race([work, crash]);
+      this.crashReject = null;
       await this.finish(job, 'succeeded', result);
     } catch (e) {
+      this.crashReject = null;
       const err = e as { code?: string; message?: string; retryable?: boolean; alternatives?: string[] };
       if (err.code === 'cancelled' || this.cancelFlags.has(job.id)) return this.finish(job, 'cancelled');
       if (err.code === 'download_interrupted' && job.attempts <= 3) {
@@ -339,6 +347,10 @@ export class JobRunner {
         await this.save(job);
         this.enqueue(job);
         return;
+      }
+      if (err.code === 'worker_crash') {
+        await this.lili?.unload().catch(() => {});
+        this.lili = null; // engine state is unknown after a runtime crash; reload on next use
       }
       const code = err.code ?? (e instanceof StoreError ? e.code : 'inference_failed');
       await this.finish(job, 'failed', null, { code, message: String(err.message ?? e).slice(0, 500), retryable: !!err.retryable, alternatives: err.alternatives ?? [] });
@@ -349,7 +361,9 @@ export class JobRunner {
     const store = await this.modelStore();
     if (!(await store.isInstalled())) throw new LiliError('not_installed', 'LiliPixel ONNX is not installed (browser storage may have been evicted); reinstall it', ['procedural']);
     if (!this.lili) this.lili = new LiliOnnx(store);
-    let variant = (variantHint as LiliVariant) || (await pickVariant());
+    const preferred = await this.store.getKv<LiliVariant | null>('lili_variant', null);
+    let variant = (variantHint && variantHint !== 'auto' ? variantHint as LiliVariant : null) || preferred || (await pickVariant());
+    job.device = variant.startsWith('webgpu') ? 'webgpu' : 'wasm';
     const stage = this.progressCb(job, 0, 0.05);
     let load = 0;
     try {
@@ -364,6 +378,32 @@ export class JobRunner {
       } else throw e;
     }
     return { engine: this.lili, variant, load };
+  }
+
+  /** Time one CFG sampling step at 16 px on each candidate backend; persist and return the fastest. */
+  private async measureBackends(job: Job): Promise<{ best: LiliVariant; timings: Record<string, number | string> }> {
+    const store = await this.modelStore();
+    if (!this.lili) this.lili = new LiliOnnx(store);
+    const timings: Record<string, number | string> = {};
+    let best: LiliVariant | null = null;
+    for (const v of await candidateVariants()) {
+      if (this.cancelFlags.has(job.id)) throw new LiliError('cancelled', 'job cancelled');
+      try {
+        await this.lili.load(v);
+        const task = liliTranslate(normalizeGenerate({ prompt: 'red potion', asset_type: 'item', width: 16, height: 16 }), [1]);
+        task.steps = 1;
+        const t0 = performance.now();
+        await this.lili.generate(task, this.cancelled(job.id), () => {});
+        timings[v] = Math.round(performance.now() - t0) / 1000;
+        if (best === null || (timings[v] as number) < (timings[best] as number)) best = v;
+      } catch (e) {
+        timings[v] = `failed: ${(e as Error).message.slice(0, 120)}`;
+      }
+    }
+    if (!best) throw new LiliError('inference_failed', `no browser backend could run LiliPixel: ${JSON.stringify(timings)}`);
+    await this.store.setKv('lili_variant', best);
+    job.fallbacks.push(`backend step timings (16px, 1 CFG step): ${Object.entries(timings).map(([k, t]) => `${k}=${t}${typeof t === 'number' ? 's' : ''}`).join(', ')}; using ${best}`);
+    return { best, timings };
   }
 
   private async infer(job: Job, engine: string, req: Req, seeds: number[], lo: number, hi: number, variant?: string | null):
@@ -388,9 +428,18 @@ export class JobRunner {
     } catch (e) {
       throw new JobError((e as LiliError).code ?? 'unsupported', (e as Error).message, 422, (e as LiliError).alternatives);
     }
-    const { engine: lili, variant: v, load } = await this.ensureLili(job, variant);
+    let { engine: lili, variant: v, load } = await this.ensureLili(job, variant);
     const t0 = performance.now();
-    const images = await lili.generate(task, this.cancelled(job.id), this.progressCb(job, lo + (hi - lo) * 0.05, hi));
+    let images: Img[];
+    try {
+      images = await lili.generate(task, this.cancelled(job.id), this.progressCb(job, lo + (hi - lo) * 0.05, hi));
+    } catch (e) {
+      if (v !== 'webgpu-f16' || (e as { code?: string }).code === 'cancelled') throw e;
+      // f16 kernels can fail at run time on adapters without usable shader-f16: retry in f32 (reported)
+      job.fallbacks.push(`WebGPU f16 inference failed (${(e as Error).message.slice(0, 120)}); retrying with the f32 graph`);
+      ({ engine: lili, variant: v, load } = await this.ensureLili(job, 'webgpu-f32'));
+      images = await lili.generate(task, this.cancelled(job.id), this.progressCb(job, lo + (hi - lo) * 0.05, hi));
+    }
     return { images, native: task.genSize === req.width && req.width === req.height, seconds: (performance.now() - t0) / 1000, load, variant: v,
       info: { steps: task.steps, guidance: task.guidance, gen_size: task.genSize, prompt_used: task.prompt, backend: v } };
   }
@@ -530,6 +579,10 @@ export class JobRunner {
     const errors: string[] = [];
     let load: number | null = null;
     let variant = rq.variant;
+    if (m.id === LILIPIXEL_ONNX.id && (variant === 'auto' || !variant)) {
+      variant = (await this.measureBackends(job)).best;
+      job.device = variant.startsWith('webgpu') ? 'webgpu' : 'wasm';
+    }
     for (let i = 0; i < cases.length; i++) {
       if (this.cancelFlags.has(job.id)) throw new LiliError('cancelled', 'job cancelled');
       const req = normalizeGenerate({ ...cases[i], seed: 1234 + i, variants: 1, project: 'benchmarks', engine: m.id, allow_unverified: true });
@@ -563,6 +616,14 @@ export class JobRunner {
     };
     await this.store.putQual(q);
     return { asset_ids: [], warnings: errors, data: q as unknown as Record<string, unknown> };
+  }
+
+  /** Fail the running inference job after an uncaught runtime error in the worker. */
+  failRunning(message: string): void {
+    const reject = this.crashReject;
+    this.crashReject = null;
+    reject?.(Object.assign(new Error(`inference runtime error: ${message}`), { code: 'worker_crash', retryable: true,
+      alternatives: ['procedural'] }));
   }
 
   async removeEngine(engineId: string): Promise<void> {

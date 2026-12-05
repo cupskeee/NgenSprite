@@ -76,4 +76,16 @@ scope.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
   }
 };
 
+const onCrash = (msg: string) => {
+  void runner().then((r) => r.failRunning(msg));
+};
+scope.addEventListener('error', (ev) => {
+  ev.preventDefault();
+  onCrash(ev.message || 'uncaught error');
+});
+scope.addEventListener('unhandledrejection', (ev) => {
+  ev.preventDefault();
+  onCrash(String((ev.reason as Error)?.message ?? ev.reason));
+});
+
 void runner().then(() => scope.postMessage({ type: 'ready' } satisfies WorkerMessage));

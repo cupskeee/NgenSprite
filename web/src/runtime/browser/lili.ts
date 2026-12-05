@@ -1,9 +1,9 @@
-// LiliPixel V1 (ONNX) inference with onnxruntime-web: WebGPU (f16 graph when the adapter supports
+// LiliPixel V1 (ONNX) inference with onnxruntime-web (webgpu bundle = asyncify build; its wasm must match): WebGPU (f16 graph when the adapter supports
 // shader-f16, else f32) or WASM (f32). Follows the export's README: tokenizer -> fp16 embedding
 // lookup -> text encoder graph -> patch-in (JS) -> DiT graph with RoPE tables (JS) -> patch-out (JS),
 // rectified-flow Euler sampling with classifier-free guidance.
 import * as ort from 'onnxruntime-web/webgpu';
-import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.jsep.wasm?url';
+import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
 import { Tokenizer } from '@huggingface/tokenizers';
 import { downsampleBlocks } from './pixel/grid';
 import { type Img, crop } from './pixel/image';
@@ -130,6 +130,22 @@ function configureOrt(): void {
   ort.env.wasm.numThreads = iso ? Math.min(8, navigator.hardwareConcurrency || 4) : 1;
   ort.env.logLevel = 'error';
   ortConfigured = true;
+}
+
+/** Candidate backends available in this browser, best guess first. */
+export async function candidateVariants(): Promise<LiliVariant[]> {
+  const out: LiliVariant[] = [];
+  const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }).gpu;
+  if (gpu) {
+    try {
+      const a = await gpu.requestAdapter();
+      if (a) out.push(a.features.has('shader-f16') ? 'webgpu-f16' : 'webgpu-f32');
+    } catch {
+      // no usable adapter
+    }
+  }
+  out.push('wasm-f32');
+  return out;
 }
 
 export async function pickVariant(): Promise<LiliVariant> {

@@ -89,6 +89,9 @@ class SecurityMiddleware(BaseHTTPMiddleware):
         h.setdefault("X-Frame-Options", "DENY")
         h.setdefault("Cross-Origin-Opener-Policy", "same-origin")
         if not path.startswith("/api/") and not path.startswith("/mcp"):
+            # cross-origin isolation enables multithreaded WASM for in-browser inference
+            h.setdefault("Cross-Origin-Embedder-Policy", "require-corp")
+            h.setdefault("Cross-Origin-Resource-Policy", "same-origin")
             h.setdefault("Content-Security-Policy",
                          "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; "
                          "script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' https://huggingface.co "
