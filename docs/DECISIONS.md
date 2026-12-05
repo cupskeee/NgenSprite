@@ -54,11 +54,10 @@ Each entry gives the affected requirement, the decision, the justification and i
 * The safety checker weights (608 MB) are excluded from the manifest. This is documented in the
   manifest's known limitations. The operator controls the content policy of a local tool.
 
-## D9. Self-Hosted option links to the repository only when configured
+## D9. Self-Hosted option links to the repository
 * **Requirement:** §1 and §4 "Redirect to the GitHub repository".
-* **Decision:** The repository URL is injected at build time (`VITE_REPO_URL`). This repository has
-  no published remote, so the default build shows the self-hosting instructions instead of guessing
-  a URL that might belong to someone else.
+* The Self-Hosted option opens https://github.com/cupskeee/NgenSprite. Forks can override this at
+  build time with `VITE_REPO_URL`.
 
 ## D10. stable-diffusion.cpp, Blender and video models
 * stable-diffusion.cpp (an *Experimental* candidate in the spec) is not integrated. The spec allows

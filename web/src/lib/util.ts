@@ -69,4 +69,4 @@ export function errorMessage(e: unknown): string {
   return String(e);
 }
 
-export const REPO_URL: string | undefined = (import.meta.env.VITE_REPO_URL as string | undefined) || undefined;
+export const REPO_URL: string = (import.meta.env.VITE_REPO_URL as string | undefined) || 'https://github.com/cupskeee/NgenSprite';

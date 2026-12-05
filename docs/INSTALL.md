@@ -12,13 +12,13 @@
 
 macOS / Linux:
 ```sh
-git clone <repository-url> ngensprite && cd ngensprite
+git clone https://github.com/cupskeee/NgenSprite.git ngensprite && cd ngensprite
 scripts/install.sh            # add --no-ml for procedural-only (no PyTorch)
 ngensprite serve --open
 ```
 Windows (PowerShell):
 ```powershell
-git clone <repository-url> ngensprite; cd ngensprite
+git clone https://github.com/cupskeee/NgenSprite.git ngensprite; cd ngensprite
 powershell -ExecutionPolicy Bypass -File scripts\install.ps1
 ngensprite serve --open
 ```

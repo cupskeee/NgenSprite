@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { REPO_URL } from '../lib/util';
 
-const INSTALL_UNIX = `git clone ${REPO_URL ?? '<repository-url>'} ngensprite && cd ngensprite
+const INSTALL_UNIX = `git clone ${REPO_URL ?? 'https://github.com/cupskeee/NgenSprite.git'} ngensprite && cd ngensprite
 scripts/install.sh
 ngensprite serve --open`;
 
