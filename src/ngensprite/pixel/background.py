@@ -63,7 +63,7 @@ def remove_background(
             if 0 <= ny < h and 0 <= nx < w and close[ny, nx] and not seen[ny, nx]:
                 seen[ny, nx] = True
                 q.append((ny, nx))
-    if seen.mean() > 0.97:  # nothing would remain: not a subject-on-background image
+    if seen.mean() > 0.998:  # nothing would remain: not a subject-on-background image
         return rgba.copy(), False
     out[seen] = 0
     return out, True

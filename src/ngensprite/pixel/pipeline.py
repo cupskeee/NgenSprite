@@ -31,6 +31,8 @@ class OutputContract:
     remove_background: bool | None = None
     frames: int = 1
     columns: int = 0
+    fit_subject: bool = False
+    """Crop diffusion outputs to the isolated subject before downsampling (single-object sprites)."""
     """Sheet layout for multi-frame outputs (0 = all frames in one row)."""
 
     @property
@@ -105,6 +107,39 @@ def _quantize_stage(img: np.ndarray, c: OutputContract, seed: int, res: ProcessR
     return img
 
 
+def frame_subject(img: np.ndarray, out_w: int, out_h: int, margin: float = 0.08) -> tuple[np.ndarray, tuple] | None:
+    """Find a subject on a flat background (coarse pass) and crop the full-resolution image around it,
+    keeping the target aspect ratio and a margin. Returns None when no isolated subject is found."""
+    h, w = img.shape[:2]
+    k = max(1, min(w // (out_w * 4), h // (out_h * 4)))
+    if k < 2:
+        return None
+    small = img[::k, ::k]
+    removed, ok = remove_background(small)
+    if not ok:
+        return None
+    ys, xs = np.nonzero(removed[..., 3] > 0)
+    if len(xs) < 4:
+        return None
+    x0, x1 = xs.min() * k, (xs.max() + 1) * k
+    y0, y1 = ys.min() * k, (ys.max() + 1) * k
+    bw, bh = x1 - x0, y1 - y0
+    if bw * bh > 0.8 * w * h:
+        return None  # subject already fills the frame
+    # expand to the target aspect ratio with margin, clamp inside the image
+    aspect = out_w / out_h
+    cw = max(bw, bh * aspect) * (1 + 2 * margin)
+    ch = cw / aspect
+    cw, ch = min(cw, w), min(ch, h)
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    left = int(max(0, min(w - cw, cx - cw / 2)))
+    top = int(max(0, min(h - ch, cy - ch / 2)))
+    crop = img[top:top + int(ch), left:left + int(cw)]
+    if crop.shape[0] < out_h or crop.shape[1] < out_w:
+        return None
+    return crop, (left, top, int(cw), int(ch))
+
+
 def process(
     src: np.ndarray, c: OutputContract, seed: int = 0, native: bool = False, auto_size: bool = False
 ) -> ProcessResult:
@@ -127,6 +162,13 @@ def process(
 
     want_bg_removal = c.remove_background if c.remove_background is not None else c.transparent
     has_alpha = (img[..., 3] < 255).mean() > 0.01
+
+    if c.fit_subject and not native and c.frames <= 1 and (w, h) != (c.total_w, c.total_h):
+        framed = frame_subject(img, c.total_w, c.total_h)
+        if framed is not None:
+            img, box = framed
+            h, w = img.shape[:2]
+            res.stages.append(f"subject-frame:{box[0]},{box[1]},{box[2]}x{box[3]}")
 
     if (w, h) != (c.total_w, c.total_h):
         if native:

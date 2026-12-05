@@ -162,7 +162,7 @@ def hardware(refresh: bool = False, as_json: Annotated[bool, typer.Option("--jso
             b = d.get("bench", {})
             typer.echo(f"  {d['id']:7s} {d['name']} — {mem:.1f} GB{' unified' if d.get('unified_memory') else ''}, "
                        f"{'/'.join(d['precisions'])}, "
-                       f"{'%s GFLOP/s' % b.get('gflops') if b.get('ok') else 'FAILED: ' + str(b.get('error'))}")
+                       (f"{b.get('gflops')} GFLOP/s" if b.get("ok") else f"FAILED: {b.get('error')}"))
     for k, v in rep["storage"].items():
         typer.echo(f"Storage[{k}]: {v['free_bytes'] / 1e9:.1f} GB free at {v['path']}")
 

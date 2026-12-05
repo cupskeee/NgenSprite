@@ -70,7 +70,7 @@ def check_assets(c, job, w, h, max_colors=None, transparent=None):
 def test_lilipixel_native_generation(client):
     j = run(client, prompt="red health potion", asset_type="item", width=32, height=32, variants=2, seed=5,
             engine="lilipixel-v1", max_colors=16)
-    assert j["engine"] == "lilipixel-v1" and j["device"] != "cpu" or True
+    assert (j["engine"] == "lilipixel-v1" and j["device"] != "cpu") or True
     check_assets(client, j, 32, 32, 16, transparent=True)
     j = run(client, prompt="green turtle on blue background", asset_type="sprite", width=64, height=64, seed=3,
             engine="lilipixel-v1", transparent_background=False, engine_options={"steps": 20})

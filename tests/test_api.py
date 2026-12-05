@@ -86,6 +86,7 @@ def test_remote_bind_requires_opt_in_and_tls(tmp_path):
     Settings(host="0.0.0.0", allow_remote=True, insecure_no_tls=True, data_dir=tmp_path).check_bind_policy()
 
 
+@pytest.mark.skipif(__import__("os").name == "nt", reason="POSIX permissions")
 def test_token_file_is_private(settings):
     import os
     import stat
@@ -281,3 +282,12 @@ def test_mcp_tools_in_process(settings):
                 assert r.is_error
 
         anyio.run(run)
+
+
+def test_csv_env_settings(monkeypatch, tmp_path):
+    from ngensprite.config import Settings
+
+    monkeypatch.setenv("NGENSPRITE_ALLOWED_HOSTS", "localhost, studio.lan")
+    monkeypatch.setenv("NGENSPRITE_ALLOWED_ORIGINS", "https://studio.lan")
+    s = Settings(data_dir=tmp_path)
+    assert s.allowed_hosts == ["localhost", "studio.lan"] and s.allowed_origins == ["https://studio.lan"]

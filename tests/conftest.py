@@ -11,7 +11,7 @@ from ngensprite.config import Settings
 MODEL_CACHE = Path(os.environ.get("NGENSPRITE_TEST_MODEL_CACHE", Path.home() / "Library/Caches/ngensprite/models"))
 
 
-def pytest_collection_modifyitems(config, items):  # noqa: ANN001
+def pytest_collection_modifyitems(config, items):
     if os.environ.get("NGENSPRITE_RUN_INFERENCE") == "1":
         return
     skip = pytest.mark.skip(reason="real inference tests run with NGENSPRITE_RUN_INFERENCE=1")

@@ -58,6 +58,7 @@ def test_invalid_asset_ids_rejected(tmp_path):
             ws.get_meta(bad)
 
 
+@pytest.mark.skipif(os.name == "nt", reason="symlinks need privileges on Windows")
 def test_symlinked_project_rejected(tmp_path, rng):
     ws = Workspace(tmp_path / "ws")
     outside = tmp_path / "outside"

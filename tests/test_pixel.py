@@ -156,3 +156,15 @@ def test_pipeline_output_contract(rng):
     assert res.image.shape == (32, 32, 4)
     assert len(unique_colors(res.image)) <= 6
     assert (res.image[..., 3] == 255).all()
+
+
+def test_subject_framing_uses_full_output_resolution():
+    img = np.zeros((512, 512, 4), np.uint8)
+    img[...] = (240, 240, 240, 255)
+    img[200:300, 220:290] = (200, 30, 30, 255)  # small subject in a big frame
+    img[230:250, 240:270] = (30, 30, 200, 255)
+    c = OutputContract(width=32, height=32, max_colors=8, transparent=True, fit_subject=True)
+    res = process(img, c, seed=0)
+    assert any(s.startswith("subject-frame") for s in res.stages)
+    ys, xs = np.nonzero(res.image[..., 3])
+    assert ys.max() - ys.min() + 1 >= 24  # subject now spans most of the 32px canvas

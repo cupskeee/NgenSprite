@@ -11,11 +11,11 @@ import secrets
 import stat
 from functools import cached_property
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
 from platformdirs import PlatformDirs
 from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 _DIRS = PlatformDirs("ngensprite", appauthor=False)
 
@@ -37,9 +37,9 @@ class Settings(BaseSettings):
     # Security
     allow_remote: bool = False
     """Must be set explicitly to bind a non-loopback interface."""
-    allowed_hosts: list[str] = Field(default_factory=list)
+    allowed_hosts: Annotated[list[str], NoDecode] = Field(default_factory=list)
     """Extra Host header values accepted in addition to the bind address and loopback names."""
-    allowed_origins: list[str] = Field(default_factory=list)
+    allowed_origins: Annotated[list[str], NoDecode] = Field(default_factory=list)
     tls_certfile: Path | None = None
     tls_keyfile: Path | None = None
     insecure_no_tls: bool = False

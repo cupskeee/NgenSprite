@@ -59,6 +59,7 @@ from .storage import StorageError, Workspace, new_id, now
 from .validate import validate_and_repair
 
 log = logging.getLogger("ngensprite")
+SUBJECT_TYPES = {AssetType.sprite, AssetType.character, AssetType.object, AssetType.item, AssetType.icon}
 
 
 class ServiceError(Exception):
@@ -627,6 +628,7 @@ class EngineService:
             c.frames, c.columns = frames, cols
             if req.asset_type in (AssetType.tile, AssetType.environment, AssetType.tileset):
                 c.transparent = False  # tiles and backgrounds are opaque by definition
+            c.fit_subject = req.asset_type in SUBJECT_TYPES and not out.native
             t0 = time.perf_counter()
             res = process(img, c, seed=seeds[i], native=out.native)
             fixed, report = validate_and_repair(res.image, c, req.asset_type.value, req.processing.repair, seeds[i])
@@ -771,6 +773,9 @@ class EngineService:
             c = OutputContract.from_request(req)
             c.frames = int(out.info.get("frames", 1))
             c.columns = int(out.info.get("columns", c.frames))
+            c.fit_subject = req.asset_type in SUBJECT_TYPES and not out.native
+            if req.asset_type in (AssetType.tile, AssetType.environment, AssetType.tileset):
+                c.transparent = False
             res = process(out.images[0], c, seed=1234 + i, native=out.native)
             _, rep = validate_and_repair(res.image, c, req.asset_type.value, True)
             rows.append({"prompt": case["prompt"], "asset_type": case["asset_type"], "size": [case["width"], case["height"]],
@@ -793,8 +798,14 @@ class EngineService:
         hw = await asyncio.to_thread(self.hardware.report)
         installed = self.installed_ids()
         free = hw.get("storage", {}).get("models", {}).get("free_bytes")
+        from .registry import PROFILES
+
+        def order(m: Any) -> tuple:
+            return (m.status != "active", m.qualification == "experimental",
+                    PROFILES.index(m.profiles[0]) if m.profiles else 99, m.download_size)
+
         engines = []
-        for m in self.registry.all():
+        for m in sorted(self.registry.all(), key=order):
             q = self.quals.best(m.id, m.version)
             comp = compatibility(m, hw, free, m.id in installed, self.settings.device)
             engines.append({

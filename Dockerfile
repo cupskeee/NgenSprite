@@ -9,7 +9,7 @@ RUN npm run build
 
 # Stage 2: engine
 FROM python:3.12-slim-bookworm
-COPY --from=ghcr.io/astral-sh/uv:0.13 /uv /usr/local/bin/uv
+RUN pip install --no-cache-dir "uv==0.13.4"
 ARG TORCH_INDEX=https://download.pytorch.org/whl/cpu
 ARG EXTRAS=ml
 ENV UV_LINK_MODE=copy UV_COMPILE_BYTECODE=1 PYTHONUNBUFFERED=1

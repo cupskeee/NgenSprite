@@ -48,6 +48,12 @@ def cpu_info() -> dict[str, Any]:
             pass
     elif system == "Windows":
         brand = platform.processor() or None
+    if not brand and system == "Linux":
+        out = _run(["lscpu"])  # ARM kernels expose the model name only through lscpu
+        for line in (out or "").splitlines():
+            if line.lower().startswith("model name") and ":" in line:
+                brand = line.split(":", 1)[1].strip()
+                break
     flags: list[str] = []
     if system == "Linux":
         try:
