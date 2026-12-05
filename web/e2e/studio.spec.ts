@@ -49,7 +49,9 @@ test('engines page shows measured hardware and profiles', async ({ page }) => {
   await login(page);
   await page.getByRole('link', { name: 'Engines' }).click();
   await expect(page.getByRole('heading', { name: 'Hardware' })).toBeVisible();
-  await expect(page.locator('.hw table')).toBeVisible({ timeout: 60_000 });
+  // the device table appears only when PyTorch is installed (CI runs procedural-only)
+  await expect(page.locator('.hw .kv').first()).toBeVisible({ timeout: 60_000 });
+  await expect(page.getByText(/PyTorch/).first()).toBeVisible();
   await expect(page.locator('.profile-card')).toHaveCount(5);
   await expect(page.getByRole('heading', { name: 'LiliPixel V1 190M' })).toBeVisible();
   await page.screenshot({ path: 'test-results/engines.png', fullPage: true });

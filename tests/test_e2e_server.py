@@ -100,11 +100,12 @@ def test_mcp_stdio_and_http(server):
 
     params = StdioServerParameters(command=sys.executable, args=["-m", "ngensprite", "mcp", "--url", server["url"]],
                                    env=server["env"])
-    anyio.run(exercise, Client(params))
+    # generous timeouts: cold subprocess start-up is slow on Windows CI runners
+    anyio.run(exercise, Client(params, read_timeout_seconds=180))
 
     import httpx2
 
-    hc = httpx2.AsyncClient(headers={"Authorization": f"Bearer {server['token']}"}, timeout=60)
-    anyio.run(exercise, Client(streamable_http_client(f"{server['url']}/mcp/", http_client=hc)))
+    hc = httpx2.AsyncClient(headers={"Authorization": f"Bearer {server['token']}"}, timeout=180)
+    anyio.run(exercise, Client(streamable_http_client(f"{server['url']}/mcp/", http_client=hc), read_timeout_seconds=180))
     # unauthenticated MCP HTTP is refused
-    assert httpx.post(f"{server['url']}/mcp/", json={}).status_code == 401
+    assert httpx.post(f"{server['url']}/mcp/", json={}, timeout=60).status_code == 401

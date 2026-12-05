@@ -93,7 +93,8 @@ class Workspace:
         return asset_id
 
     # ------------------------------------------------------------------ index
-    def _open_index(self) -> sqlite3.Connection:
+    def _open_index(self, _retry: bool = True) -> sqlite3.Connection:
+        db: sqlite3.Connection | None = None
         try:
             db = sqlite3.connect(self._db_path, check_same_thread=False)
             db.execute("PRAGMA journal_mode=WAL")
@@ -105,9 +106,14 @@ class Workspace:
             db.execute("PRAGMA integrity_check").fetchone()
             empty = db.execute("SELECT COUNT(*) FROM assets").fetchone()[0] == 0
         except sqlite3.DatabaseError:
-            # corrupt index: rebuild from project files
-            self._db_path.unlink(missing_ok=True)
-            return self._open_index()
+            # corrupt index: rebuild from project files. Close first: Windows cannot delete open files.
+            if db is not None:
+                db.close()
+            if not _retry:
+                raise
+            for suffix in ("", "-wal", "-shm"):
+                Path(f"{self._db_path}{suffix}").unlink(missing_ok=True)
+            return self._open_index(_retry=False)
         self._db = db
         if empty:
             self.rebuild_index()
