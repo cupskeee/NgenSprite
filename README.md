@@ -184,7 +184,10 @@ reviewed by eye, not yet by a human study. Known issues: MCP over HTTP on Window
 
 Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md); new engines need a pinned
 manifest, a reviewed adapter and benchmark results. Running `ngensprite benchmark` on hardware we
-have not measured (especially NVIDIA and AMD) is one of the most useful contributions.
+have not measured (especially NVIDIA and AMD) is one of the most useful contributions. No GPU? Run
+the benchmark on a free Kaggle T4:
+
+[![Open in Kaggle](https://kaggle.com/static/images/open-in-kaggle.svg)](https://kaggle.com/kernels/welcome?src=https://github.com/cupskeee/NgenSprite/blob/main/benchmarks/notebooks/kaggle_benchmark.ipynb)
 
 ## License
 

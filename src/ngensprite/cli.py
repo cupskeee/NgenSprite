@@ -182,7 +182,7 @@ def engines_list(url: UrlOpt = None, as_json: Annotated[bool, typer.Option("--js
     for e in cap["engines"]:
         q = (e.get("qualification") or {})
         comp = e["compatibility"]
-        typer.echo(f"{e['id']:22s} {e['status']:9s} {'installed' if e['installed'] else 'available':9s} "
+        typer.echo(f"{e['id']:22s} {e['status']:9s} {('-' if e['status'] == 'deferred' else 'installed' if e['installed'] else 'available'):9s} "
                    f"{q.get('status', 'untested'):9s} {e['download_size'] / 1e9:6.2f} GB  "
                    f"{'compatible' if comp['compatible'] else 'incompatible: ' + '; '.join(comp['reasons'])}")
     typer.echo("\nProfiles: " + ", ".join(f"{p['profile']}={p['state']}{'*' if p['default'] else ''}"
