@@ -94,6 +94,8 @@ def test_routing_by_mode(reg, tmp_path):
     machine = hw([CUDA_24, CPU])
     inst = {"lilipixel-v1", "sd15-pixel", "sdxl-pixel", "flux2-klein-4b-pixel"}
     assert sel.choose(req(), machine, inst).manifest.id == "lilipixel-v1"  # auto: small sprite
+    # 64px transparent sprites are not routed to LiliPixel (its 64px mode is opaque)
+    assert sel.choose(req(width=64, height=64), machine, inst).manifest.id != "lilipixel-v1"
     assert sel.choose(req(mode="fast"), machine, inst).manifest.id == "procedural"
     assert sel.choose(req(mode="quality"), machine, inst).manifest.id == "flux2-klein-4b-pixel"
     assert sel.choose(req(mode="precision"), machine, inst).manifest.id == "lilipixel-v1"

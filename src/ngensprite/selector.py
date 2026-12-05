@@ -47,6 +47,8 @@ def supports(m: EngineManifest, req: Any) -> str | None:
         return "no reference image support"
     if m.id == "lilipixel-v1" and at in ("tile",):
         return "no seamless tiles"
+    if m.id == "lilipixel-v1" and req.transparent_background and side > 32 and at != "environment":
+        return "transparent sprites only up to 32px (64px mode renders opaque scenes)"
     return None
 
 
