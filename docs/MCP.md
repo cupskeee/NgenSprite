@@ -51,10 +51,12 @@ client sends to *its own* model provider follow that client's configuration, not
 
 ## Known issues
 
-* **Windows: MCP over Streamable HTTP.** In GitHub's Windows CI, a `generate` tool call over HTTP gets
-  no response (the client times out), while the same calls over **stdio work on Windows**. HTTP works
-  on macOS and Linux. Not yet diagnosed (no Windows machine available). On Windows, use the stdio
-  transport. The test is marked `xfail` on Windows and reports automatically once it passes.
+* **Windows: do not use MCP over Streamable HTTP.** In GitHub's Windows CI, a `generate` tool call
+  over HTTP gets no response, and afterwards the engine stops answering any request until it is
+  restarted. The same calls over **stdio work on Windows**, and HTTP works on macOS and Linux. Not yet
+  diagnosed (no Windows machine available; it is not the security middleware, which was rewritten as
+  pure ASGI to rule that out). On Windows, use the stdio transport (`ngensprite mcp`). The test is
+  marked `xfail` on Windows and reports automatically once fixed.
 
 ## Verified clients
 

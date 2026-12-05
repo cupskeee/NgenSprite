@@ -95,6 +95,10 @@ async def _exercise(client):
         assert res.contents
 
 
+def test_mcp_http_requires_auth(server):
+    assert httpx.post(f"{server['url']}/mcp/", json={}, timeout=60).status_code == 401
+
+
 def test_mcp_stdio(server):
     from mcp import Client, StdioServerParameters
 
@@ -105,7 +109,8 @@ def test_mcp_stdio(server):
 
 
 @pytest.mark.xfail(sys.platform == "win32", strict=False,
-                   reason="known issue: Streamable HTTP tool call hangs on Windows CI (docs/MCP.md); stdio works")
+                   reason="known issue: Streamable HTTP tool call hangs on Windows CI and wedges the engine "
+                          "(docs/MCP.md); stdio works. Kept last in this module for that reason.")
 def test_mcp_streamable_http(server):
     import httpx2
     from mcp import Client
@@ -113,7 +118,3 @@ def test_mcp_streamable_http(server):
 
     hc = httpx2.AsyncClient(headers={"Authorization": f"Bearer {server['token']}"}, timeout=120)
     anyio.run(_exercise, Client(streamable_http_client(f"{server['url']}/mcp/", http_client=hc), read_timeout_seconds=120))
-
-
-def test_mcp_http_requires_auth(server):
-    assert httpx.post(f"{server['url']}/mcp/", json={}, timeout=60).status_code == 401
