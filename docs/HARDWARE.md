@@ -22,7 +22,7 @@ Profiles and Auto-mode routing use only those measurements.
 
 | Backend | Code path | Status in this repository |
 |---|---|---|
-| Apple MPS (Metal) | PyTorch MPS | **Verified** on Apple M4 Pro, 48 GB unified memory (macOS 27.2): procedural, LiliPixel, SD 1.5, SDXL, FLUX.2 klein (see BENCHMARKS.md) |
+| Apple MPS (Metal) | PyTorch MPS | Measured on Apple M4 Pro, 48 GiB unified memory (macOS 27.2): procedural, LiliPixel, SD 1.5 and FLUX.2 klein **Verified**; SDXL **Slow** (69 s/image) — see BENCHMARKS.md |
 | CPU (arm64 macOS) | PyTorch CPU | Probe and procedural verified. LiliPixel fp32 measured at the same per-step speed as MPS in a profiling run. bf16 on CPU is ~13× slower, so the variant order avoids it |
 | CPU (Linux arm64, Docker) | PyTorch CPU wheels | Container built and run: probe, API, auth, procedural generation, studio. AI engines not benchmarked in the container |
 | NVIDIA CUDA | PyTorch CUDA, fp16/bf16, optional model CPU offload | **Untested here** (no NVIDIA GPU available). Code paths: allocator peak stats, `enable_model_cpu_offload` variants |

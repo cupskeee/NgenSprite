@@ -1,0 +1,2691 @@
+{
+  "created_at": "20261205T151638Z",
+  "app_version": "0.1.0",
+  "pipeline_version": "1.0.0",
+  "machine": {
+    "os": {
+      "system": "Darwin",
+      "release": "27.2.0",
+      "version": "Darwin Kernel Version 27.2.0: Wed Oct 14 23:44:56 PDT 2026; root:xnu-13432.41.4~25/RELEASE_ARM64_T6041",
+      "machine": "arm64"
+    },
+    "cpu": "Apple M4 Pro",
+    "memory_bytes": 51539607552,
+    "devices": [
+      {
+        "id": "mps",
+        "name": "Apple M4 Pro",
+        "memory_total_bytes": 40200896512,
+        "precisions": [
+          "fp32",
+          "fp16",
+          "bf16"
+        ]
+      },
+      {
+        "id": "cpu",
+        "name": "CPU",
+        "memory_total_bytes": 51539607552,
+        "precisions": [
+          "fp32",
+          "bf16"
+        ]
+      }
+    ],
+    "python": "3.12.11",
+    "torch": "2.15.0"
+  },
+  "seeds_per_case": 2,
+  "engines": {
+    "procedural": {
+      "summary": {
+        "cases": 14,
+        "outputs": 28,
+        "technical_pass_rate": 1.0,
+        "median_seconds_per_image": 0.002,
+        "peak_memory_bytes": 0,
+        "failures": []
+      },
+      "rows": [
+        {
+          "category": "icons",
+          "prompt": "red health potion",
+          "asset_type": "item",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 0.406,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.001,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c7557e9d9aa2115782",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c75582c3f935b00dbe",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "blue sapphire gem",
+          "asset_type": "icon",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 0.411,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.001,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c757214d455ca511aa",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 4.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c757230fedb2ec05ee",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 4.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "gold coin",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 0.417,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.003,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c758cc93002cb54b5a",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 4.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c758d498f8871cbf08",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 4.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "iron sword",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 0.414,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.003,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c75a785cfb557f63a7",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c75a827182c61de4f0",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "green slime monster",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 0.416,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.005,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c75c26bd58f132e360",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c75c2ed49067b2a81a",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 6.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "wizard in a purple robe",
+          "asset_type": "character",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 0.415,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.002,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c75dcbe18dc3912c9f",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c75dd411df507b5d24",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "knight with a sword",
+          "asset_type": "character",
+          "width": 64,
+          "height": 64,
+          "max_colors": 24,
+          "status": "succeeded",
+          "wall_seconds": 0.413,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.007,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c75f9058dc1264257e",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c75fa9812df37c68bb",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "purple bat",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 0.409,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.003,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c76113ddc2fb3cc8ae",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c7611965928d291d90",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "wooden treasure chest",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 0.409,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.002,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c762af2920b40dd6e1",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 7.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c762b5eb1f07d0602a",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 7.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "steel shield",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 0.405,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.002,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c7644c90d7390ef9a1",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 5.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c76453840ed5ca1ec7",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 5.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "environments",
+          "prompt": "forest at sunset",
+          "asset_type": "environment",
+          "width": 128,
+          "height": 72,
+          "max_colors": 32,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 0.419,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.012,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c76628194ebb02bdba",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c7666c34ce9db1f035",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "environments",
+          "prompt": "snowy mountains at night",
+          "asset_type": "environment",
+          "width": 128,
+          "height": 72,
+          "max_colors": 32,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 0.425,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.014,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c767d99688e1e6728a",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 9.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c76820cd357ffbf93c",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "tiles",
+          "prompt": "grass",
+          "asset_type": "tile",
+          "width": 32,
+          "height": 32,
+          "max_colors": 8,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 0.421,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.007,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c7694f65a596d2f23a",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 4.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c76959307e980545a1",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 4.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "tiles",
+          "prompt": "cobblestone",
+          "asset_type": "tile",
+          "width": 32,
+          "height": 32,
+          "max_colors": 8,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 0.43,
+          "device": "cpu",
+          "error": null,
+          "inference_seconds": 0.02,
+          "peak_memory_bytes": null,
+          "assets": [
+            {
+              "asset_id": "01a246c76b0b2cae28e68d48",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 3.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c76b14d59be5c418c7",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 3.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        }
+      ],
+      "qualification": {
+        "engine_id": "procedural",
+        "engine_version": "1.0.0",
+        "variant": "cpu",
+        "device": "cpu",
+        "status": "verified",
+        "measured_at": "2026-12-05T15:08:49.199885Z",
+        "seconds_per_image": 0.0015,
+        "load_seconds": 0.0,
+        "peak_memory_bytes": null,
+        "technical_pass_rate": 1.0,
+        "error": null,
+        "benchmark": {
+          "cases": [
+            {
+              "prompt": "red health potion",
+              "asset_type": "item",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 0.001,
+              "compliant": true,
+              "repaired": false,
+              "colors": 9.0
+            },
+            {
+              "prompt": "green slime monster",
+              "asset_type": "sprite",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 0.001,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0
+            },
+            {
+              "prompt": "knight with a sword",
+              "asset_type": "character",
+              "size": [
+                64,
+                64
+              ],
+              "seconds": 0.002,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0
+            },
+            {
+              "prompt": "grass",
+              "asset_type": "tile",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 0.002,
+              "compliant": true,
+              "repaired": false,
+              "colors": 4.0
+            }
+          ],
+          "errors": [],
+          "suite": "quick",
+          "app_version": "0.1.0"
+        }
+      }
+    },
+    "lilipixel-v1": {
+      "summary": {
+        "cases": 10,
+        "outputs": 20,
+        "technical_pass_rate": 1.0,
+        "median_seconds_per_image": 11.256,
+        "peak_memory_bytes": 3631333376,
+        "failures": []
+      },
+      "rows": [
+        {
+          "category": "icons",
+          "prompt": "red health potion",
+          "asset_type": "item",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 7.698,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 7.416,
+          "peak_memory_bytes": 1583677440,
+          "assets": [
+            {
+              "asset_id": "01a246c78c6e204840f6b884",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c78c715efbedb3596d",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "blue sapphire gem",
+          "asset_type": "icon",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 4.871,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 4.629,
+          "peak_memory_bytes": 1592066048,
+          "assets": [
+            {
+              "asset_id": "01a246c79fa13c0715381a59",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c79fa4d2a94bf8d34a",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "gold coin",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 23.962,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 23.673,
+          "peak_memory_bytes": 3631333376,
+          "assets": [
+            {
+              "asset_id": "01a246c7fd1ba329c5dfee4d",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c7fd276d9891568562",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "iron sword",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 23.63,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 23.55,
+          "peak_memory_bytes": 3597778944,
+          "assets": [
+            {
+              "asset_id": "01a246c85a46bba6fac68944",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c85a5329f1cfc3a5c1",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "green slime monster",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 22.767,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 22.504,
+          "peak_memory_bytes": 3597778944,
+          "assets": [
+            {
+              "asset_id": "01a246c8b284c6134b9f155a",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c8b29199dd0e22b925",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "wizard in a purple robe",
+          "asset_type": "character",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 22.374,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 22.204,
+          "peak_memory_bytes": 3597778944,
+          "assets": [
+            {
+              "asset_id": "01a246c90a4e4624a083bf30",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c90a58e5f426844984",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "knight with a sword",
+          "asset_type": "character",
+          "width": 64,
+          "height": 64,
+          "max_colors": 24,
+          "status": "succeeded",
+          "wall_seconds": 37.372,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 36.963,
+          "peak_memory_bytes": 3597778944,
+          "assets": [
+            {
+              "asset_id": "01a246c99b81ca8148761e10",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c99bae8f7aaad1ff47",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "purple bat",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 22.793,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 22.519,
+          "peak_memory_bytes": 3597778944,
+          "assets": [
+            {
+              "asset_id": "01a246c9f4fb24dbf489ad5b",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 15.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246c9f503b93617b0a85f",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "wooden treasure chest",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 22.377,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 22.264,
+          "peak_memory_bytes": 3597778944,
+          "assets": [
+            {
+              "asset_id": "01a246ca4d2160c62737b1a7",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ca4d325316a7efafdd",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "steel shield",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 23.17,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 22.814,
+          "peak_memory_bytes": 3597778944,
+          "assets": [
+            {
+              "asset_id": "01a246caa6ab6d8b7b4e2c43",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246caa6b940071c8d8995",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        }
+      ],
+      "qualification": {
+        "engine_id": "lilipixel-v1",
+        "engine_version": "1.0.0",
+        "variant": "fp16",
+        "device": "mps",
+        "status": "verified",
+        "measured_at": "2026-12-05T15:09:37.493094Z",
+        "seconds_per_image": 11.962,
+        "load_seconds": 3.077017417002935,
+        "peak_memory_bytes": 1976680448,
+        "technical_pass_rate": 1.0,
+        "error": null,
+        "benchmark": {
+          "cases": [
+            {
+              "prompt": "red health potion",
+              "asset_type": "item",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 11.962,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0
+            },
+            {
+              "prompt": "green slime monster",
+              "asset_type": "sprite",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 11.587,
+              "compliant": true,
+              "repaired": false,
+              "colors": 15.0
+            },
+            {
+              "prompt": "knight with a sword",
+              "asset_type": "character",
+              "size": [
+                64,
+                64
+              ],
+              "seconds": 19.474,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0
+            }
+          ],
+          "errors": [],
+          "suite": "quick",
+          "app_version": "0.1.0"
+        }
+      }
+    },
+    "sd15-pixel": {
+      "summary": {
+        "cases": 14,
+        "outputs": 28,
+        "technical_pass_rate": 1.0,
+        "median_seconds_per_image": 15.067,
+        "peak_memory_bytes": 8454144000,
+        "failures": []
+      },
+      "rows": [
+        {
+          "category": "icons",
+          "prompt": "red health potion",
+          "asset_type": "item",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 32.617,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 30.654,
+          "peak_memory_bytes": 7510999040,
+          "assets": [
+            {
+              "asset_id": "01a246cb22ab502e62bac375",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246cb25ee56bbfd4d5ad2",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "blue sapphire gem",
+          "asset_type": "icon",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 30.174,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 28.375,
+          "peak_memory_bytes": 7397998592,
+          "assets": [
+            {
+              "asset_id": "01a246cb99c717f5a3452043",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246cb9d2cbce39141e55c",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "gold coin",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 30.745,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 28.502,
+          "peak_memory_bytes": 7397998592,
+          "assets": [
+            {
+              "asset_id": "01a246cc10a120c020d473cc",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246cc1478be51af64eecd",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "iron sword",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 32.168,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 30.238,
+          "peak_memory_bytes": 7397998592,
+          "assets": [
+            {
+              "asset_id": "01a246cc8f8d405d8cfb5e67",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246cc92dbbd9409ded8e5",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "green slime monster",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 33.371,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 31.079,
+          "peak_memory_bytes": 7397998592,
+          "assets": [
+            {
+              "asset_id": "01a246cd10f8b7a7ba5352c3",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246cd148d4bf91ed0a90a",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "wizard in a purple robe",
+          "asset_type": "character",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 33.267,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 31.291,
+          "peak_memory_bytes": 7397998592,
+          "assets": [
+            {
+              "asset_id": "01a246cd932914cf213f5790",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246cd976cc77c2c854432",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "knight with a sword",
+          "asset_type": "character",
+          "width": 64,
+          "height": 64,
+          "max_colors": 24,
+          "status": "succeeded",
+          "wall_seconds": 34.118,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 31.127,
+          "peak_memory_bytes": 7397998592,
+          "assets": [
+            {
+              "asset_id": "01a246ce16a92f387df76a8a",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ce1c060dad90577508",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0,
+              "warnings": [
+                "transparency: no transparent pixels although transparency was requested"
+              ],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "purple bat",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 33.045,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 30.506,
+          "peak_memory_bytes": 7397998592,
+          "assets": [
+            {
+              "asset_id": "01a246ce985c29c31176b368",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ce9c705209d272fa80",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "wooden treasure chest",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 32.485,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 30.033,
+          "peak_memory_bytes": 7397998592,
+          "assets": [
+            {
+              "asset_id": "01a246cf17a664440221e517",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246cf1be58895cbf8e0e6",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "steel shield",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 32.209,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 29.878,
+          "peak_memory_bytes": 7397998592,
+          "assets": [
+            {
+              "asset_id": "01a246cf9611d5d17aa8e116",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246cf9a4a12436e32da76",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "environments",
+          "prompt": "forest at sunset",
+          "asset_type": "environment",
+          "width": 128,
+          "height": 72,
+          "max_colors": 32,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 18.296,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 15.045,
+          "peak_memory_bytes": 8454144000,
+          "assets": [
+            {
+              "asset_id": "01a246cfdb7a0e0db305cd74",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246cfe16cb589c3301298",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "environments",
+          "prompt": "snowy mountains at night",
+          "asset_type": "environment",
+          "width": 128,
+          "height": 72,
+          "max_colors": 32,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 17.471,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 14.388,
+          "peak_memory_bytes": 7379075072,
+          "assets": [
+            {
+              "asset_id": "01a246d02092d3928d2bdd2b",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246d02666b02dbfae4c65",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "tiles",
+          "prompt": "grass",
+          "asset_type": "tile",
+          "width": 32,
+          "height": 32,
+          "max_colors": 8,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 32.15,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 30.11,
+          "peak_memory_bytes": 8453160960,
+          "assets": [
+            {
+              "asset_id": "01a246d09faab1740311ebd9",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246d0a32a707983a0dbfc",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "tiles",
+          "prompt": "cobblestone",
+          "asset_type": "tile",
+          "width": 32,
+          "height": 32,
+          "max_colors": 8,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 32.2,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 30.157,
+          "peak_memory_bytes": 8157626368,
+          "assets": [
+            {
+              "asset_id": "01a246d11d7fb27d83ead236",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246d120edaf68541c8168",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        }
+      ],
+      "qualification": {
+        "engine_id": "sd15-pixel",
+        "engine_version": "1.0.0",
+        "variant": "fp16",
+        "device": "mps",
+        "status": "verified",
+        "measured_at": "2026-12-05T15:10:48.833519Z",
+        "seconds_per_image": 15.268999999999998,
+        "load_seconds": 4.654890833015088,
+        "peak_memory_bytes": 7398506496,
+        "technical_pass_rate": 1.0,
+        "error": null,
+        "benchmark": {
+          "cases": [
+            {
+              "prompt": "red health potion",
+              "asset_type": "item",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 15.322,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0
+            },
+            {
+              "prompt": "green slime monster",
+              "asset_type": "sprite",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 15.685,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0
+            },
+            {
+              "prompt": "knight with a sword",
+              "asset_type": "character",
+              "size": [
+                64,
+                64
+              ],
+              "seconds": 15.216,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0
+            },
+            {
+              "prompt": "grass",
+              "asset_type": "tile",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 15.163,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0
+            }
+          ],
+          "errors": [],
+          "suite": "quick",
+          "app_version": "0.1.0"
+        }
+      }
+    },
+    "sdxl-pixel": {
+      "summary": {
+        "cases": 14,
+        "outputs": 28,
+        "technical_pass_rate": 1.0,
+        "median_seconds_per_image": 56.352,
+        "peak_memory_bytes": 18695667712,
+        "failures": []
+      },
+      "rows": [
+        {
+          "category": "icons",
+          "prompt": "red health potion",
+          "asset_type": "item",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 132.981,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 128.88,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246d31f271bdc23ca4c85",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246d327f25c0b26c037ac",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 7.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "blue sapphire gem",
+          "asset_type": "icon",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 125.805,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 121.205,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246d50af7b66766c48f45",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 5.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246d5137175e7b3db5095",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "gold coin",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 116.961,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 113.11,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246d6d33a305a68469920",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246d6dc5ef38e19266427",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "iron sword",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 116.11,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 112.597,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246d89cacd7513bd34059",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246d8a365ccd6929027cb",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "green slime monster",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 115.274,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 112.627,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246da602c94b9ae363c48",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246da64e84b2600d7440f",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "wizard in a purple robe",
+          "asset_type": "character",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 117.986,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 112.834,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246dc27bd5c877ff6732b",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246dc3130a83f247eb859",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "knight with a sword",
+          "asset_type": "character",
+          "width": 64,
+          "height": 64,
+          "max_colors": 24,
+          "status": "succeeded",
+          "wall_seconds": 118.123,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 112.651,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246ddf43aca7b8fc2e310",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ddfecb263b374628b9",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "purple bat",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 116.126,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 112.759,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246dfbedfdea394dd6f50",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246dfc5a4d07ee08aee3a",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "wooden treasure chest",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 115.91,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 112.618,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246e183b7c0a05ea5a044",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246e18a496fad0091de93",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "steel shield",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 116.835,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 112.601,
+          "peak_memory_bytes": 15313879040,
+          "assets": [
+            {
+              "asset_id": "01a246e347fdec33a2211f3e",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246e3517ee6d8f555a71b",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "environments",
+          "prompt": "forest at sunset",
+          "asset_type": "environment",
+          "width": 128,
+          "height": 72,
+          "max_colors": 32,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 68.619,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 63.749,
+          "peak_memory_bytes": 15314321408,
+          "assets": [
+            {
+              "asset_id": "01a246e454e2bc8e7078dd27",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246e45dd8b5e50c64c830",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "environments",
+          "prompt": "snowy mountains at night",
+          "asset_type": "environment",
+          "width": 128,
+          "height": 72,
+          "max_colors": 32,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 68.205,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 63.417,
+          "peak_memory_bytes": 15260073984,
+          "assets": [
+            {
+              "asset_id": "01a246e55f851951e2cb06b1",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246e568440b0f72e670a8",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "tiles",
+          "prompt": "grass",
+          "asset_type": "tile",
+          "width": 32,
+          "height": 32,
+          "max_colors": 8,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 118.245,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 113.483,
+          "peak_memory_bytes": 18695667712,
+          "assets": [
+            {
+              "asset_id": "01a246e72d973fed30153324",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246e73607db496c1348ce",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "tiles",
+          "prompt": "cobblestone",
+          "asset_type": "tile",
+          "width": 32,
+          "height": 32,
+          "max_colors": 8,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 121.533,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 116.439,
+          "peak_memory_bytes": 18695667712,
+          "assets": [
+            {
+              "asset_id": "01a246e907bab125863832d1",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246e910d41678b4f82932",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        }
+      ],
+      "qualification": {
+        "engine_id": "sdxl-pixel",
+        "engine_version": "1.0.0",
+        "variant": "fp16",
+        "device": "mps",
+        "status": "slow",
+        "measured_at": "2026-12-05T15:15:41.979139Z",
+        "seconds_per_image": 69.2055,
+        "load_seconds": 7.090185875014868,
+        "peak_memory_bytes": 16941727744,
+        "technical_pass_rate": 1.0,
+        "error": null,
+        "benchmark": {
+          "cases": [
+            {
+              "prompt": "red health potion",
+              "asset_type": "item",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 74.283,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0
+            },
+            {
+              "prompt": "green slime monster",
+              "asset_type": "sprite",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 71.278,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0
+            },
+            {
+              "prompt": "knight with a sword",
+              "asset_type": "character",
+              "size": [
+                64,
+                64
+              ],
+              "seconds": 67.133,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0
+            },
+            {
+              "prompt": "grass",
+              "asset_type": "tile",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 65.743,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0
+            }
+          ],
+          "errors": [],
+          "suite": "quick",
+          "app_version": "0.1.0"
+        }
+      }
+    },
+    "flux2-klein-4b-pixel": {
+      "summary": {
+        "cases": 14,
+        "outputs": 28,
+        "technical_pass_rate": 1.0,
+        "median_seconds_per_image": 9.447,
+        "peak_memory_bytes": 19474874368,
+        "failures": []
+      },
+      "rows": [
+        {
+          "category": "icons",
+          "prompt": "red health potion",
+          "asset_type": "item",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 35.584,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 34.514,
+          "peak_memory_bytes": 19421675520,
+          "assets": [
+            {
+              "asset_id": "01a246e99ac48a93e61b71dc",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 6.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246e99c44f43ceb686410",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 4.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "blue sapphire gem",
+          "asset_type": "icon",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 19.689,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 18.584,
+          "peak_memory_bytes": 19432161280,
+          "assets": [
+            {
+              "asset_id": "01a246e9e7bcf2f7b9fa3261",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246e9e9125497b74d76f7",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "gold coin",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 19.716,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 18.576,
+          "peak_memory_bytes": 19432161280,
+          "assets": [
+            {
+              "asset_id": "01a246ea34fc05993081335b",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ea36c649a2a345cab8",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "iron sword",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 19.474,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 18.419,
+          "peak_memory_bytes": 19432161280,
+          "assets": [
+            {
+              "asset_id": "01a246ea815dc8d04ae9d26b",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ea83202f2d4981dbe0",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "green slime monster",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 19.738,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 18.268,
+          "peak_memory_bytes": 19432161280,
+          "assets": [
+            {
+              "asset_id": "01a246eacdbf8a040e3b7104",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 15.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ead092e9da0a2dcff9",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 14.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "wizard in a purple robe",
+          "asset_type": "character",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 20.946,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 18.728,
+          "peak_memory_bytes": 19432161280,
+          "assets": [
+            {
+              "asset_id": "01a246eb1dd54bb8ac78f4b4",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246eb211f3a0948fca877",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "knight with a sword",
+          "asset_type": "character",
+          "width": 64,
+          "height": 64,
+          "max_colors": 24,
+          "status": "succeeded",
+          "wall_seconds": 21.897,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 19.065,
+          "peak_memory_bytes": 19432161280,
+          "assets": [
+            {
+              "asset_id": "01a246eb72eb2aebc4c4d088",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246eb7796afd2c1f43793",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "purple bat",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 21.039,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 19.251,
+          "peak_memory_bytes": 19432161280,
+          "assets": [
+            {
+              "asset_id": "01a246ebc76a852dd269a08d",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ebca828a4188240b74",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 15.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "wooden treasure chest",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 20.916,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 19.325,
+          "peak_memory_bytes": 19432161280,
+          "assets": [
+            {
+              "asset_id": "01a246ec189e9bdfc445f05c",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ec1ba031910b3ff816",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "steel shield",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 20.745,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 19.058,
+          "peak_memory_bytes": 19432161280,
+          "assets": [
+            {
+              "asset_id": "01a246ec69df2b3c2e36a52b",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ec6d35ea382407adc3",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 6.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "environments",
+          "prompt": "forest at sunset",
+          "asset_type": "environment",
+          "width": 128,
+          "height": 72,
+          "max_colors": 32,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 18.134,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 13.614,
+          "peak_memory_bytes": 19446841344,
+          "assets": [
+            {
+              "asset_id": "01a246ecab5d2e6204240aff",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ecb2e2706648b2f502",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "environments",
+          "prompt": "snowy mountains at night",
+          "asset_type": "environment",
+          "width": 128,
+          "height": 72,
+          "max_colors": 32,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 16.777,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 13.548,
+          "peak_memory_bytes": 19411959808,
+          "assets": [
+            {
+              "asset_id": "01a246ecef9f6fcdd818f6d5",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ecf4e0bc0987df4aca",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 32.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "tiles",
+          "prompt": "grass",
+          "asset_type": "tile",
+          "width": 32,
+          "height": 32,
+          "max_colors": 8,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 21.835,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 19.416,
+          "peak_memory_bytes": 19474874368,
+          "assets": [
+            {
+              "asset_id": "01a246ed45dc79046d70b5c5",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ed49cced0b972db937",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "tiles",
+          "prompt": "cobblestone",
+          "asset_type": "tile",
+          "width": 32,
+          "height": 32,
+          "max_colors": 8,
+          "transparent_background": false,
+          "status": "succeeded",
+          "wall_seconds": 21.554,
+          "device": "mps",
+          "error": null,
+          "inference_seconds": 19.235,
+          "peak_memory_bytes": 19474874368,
+          "assets": [
+            {
+              "asset_id": "01a246ed9aaa4ad81f8dd4c8",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a246ed9e0dcf2a62152812",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        }
+      ],
+      "qualification": {
+        "engine_id": "flux2-klein-4b-pixel",
+        "engine_version": "1.0.0",
+        "variant": "bf16",
+        "device": "mps",
+        "status": "verified",
+        "measured_at": "2026-12-05T15:16:38.037713Z",
+        "seconds_per_image": 9.142,
+        "load_seconds": 13.325489542039577,
+        "peak_memory_bytes": 19432161280,
+        "technical_pass_rate": 1.0,
+        "error": null,
+        "benchmark": {
+          "cases": [
+            {
+              "prompt": "red health potion",
+              "asset_type": "item",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 12.487,
+              "compliant": true,
+              "repaired": false,
+              "colors": 15.0
+            },
+            {
+              "prompt": "green slime monster",
+              "asset_type": "sprite",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 9.215,
+              "compliant": true,
+              "repaired": false,
+              "colors": 15.0
+            },
+            {
+              "prompt": "knight with a sword",
+              "asset_type": "character",
+              "size": [
+                64,
+                64
+              ],
+              "seconds": 9.069,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0
+            },
+            {
+              "prompt": "grass",
+              "asset_type": "tile",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 8.846,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0
+            }
+          ],
+          "errors": [],
+          "suite": "quick",
+          "app_version": "0.1.0"
+        }
+      }
+    }
+  }
+}
