@@ -1,0 +1,47 @@
+# Hardware compatibility
+
+NgenSprite never assumes capability from a hardware name. On first use, and on **Re-detect**, the
+engine:
+
+1. probes the OS, CPU, RAM, storage, GPU name and driver (`nvidia-smi` and `system_profiler` when
+   present) in a subprocess, and inspects PyTorch backends (CUDA, ROCm via HIP, MPS, XPU, CPU);
+2. **initialises** each backend and times a 1024² matmul, recording failures instead of assuming
+   support;
+3. records supported precisions (fp32, fp16, bf16, fp8 where measured) and available quantisation
+   libraries;
+4. checks each engine variant against usable memory (unified memory gets 25–30% headroom), backend
+   support and free storage before any download;
+5. after installation, runs a representative generation benchmark that records seconds per image,
+   load time, peak memory (CUDA allocator, MPS driver memory, or process RSS on CPU) and technical
+   pass rate, then marks the configuration **Verified** (≤ 60 s/image), **Slow**, **Untested** or
+   **Failed**.
+
+Profiles and Auto-mode routing use only those measurements.
+
+## Backends
+
+| Backend | Code path | Status in this repository |
+|---|---|---|
+| Apple MPS (Metal) | PyTorch MPS | **Verified** on Apple M4 Pro, 48 GB unified memory (macOS 27.2): procedural, LiliPixel, SD 1.5, SDXL, FLUX.2 klein (see BENCHMARKS.md) |
+| CPU (arm64 macOS) | PyTorch CPU | Probe and procedural verified. LiliPixel fp32 measured at the same per-step speed as MPS in a profiling run. bf16 on CPU is ~13× slower, so the variant order avoids it |
+| CPU (Linux arm64, Docker) | PyTorch CPU wheels | Container built and run: probe, API, auth, procedural generation, studio. AI engines not benchmarked in the container |
+| NVIDIA CUDA | PyTorch CUDA, fp16/bf16, optional model CPU offload | **Untested here** (no NVIDIA GPU available). Code paths: allocator peak stats, `enable_model_cpu_offload` variants |
+| AMD ROCm | PyTorch HIP build (reported as `rocm`) | **Untested here** |
+| Intel XPU | PyTorch XPU | **Untested here** |
+| Windows | install.ps1, CUDA or CPU wheels | **Untested here**. CI config includes Windows for the Python test suite |
+| Browser WebGPU / WASM | onnxruntime-web | see BENCHMARKS.md (browser section) |
+
+"Untested here" means the code supports the backend, but this release includes no measured results
+for it. On such machines the engine itself measures and qualifies configurations before
+recommending them.
+
+## Memory guidance (from manifests; measured peaks are in BENCHMARKS.md)
+
+| Engine | Download | Estimated memory (variant) |
+|---|---|---|
+| procedural | 0 | < 100 MB |
+| lilipixel-v1 | 1.47 GB | ~2.5 GB fp16 / 3.5 GB fp32 |
+| sd15-pixel | 2.16 GB | ~3.5 GB fp16 / 5.5 GB fp32 |
+| sdxl-pixel | 7.28 GB | ~10 GB fp16, ~6 GB with CUDA offload |
+| flux2-klein-4b-pixel | 16.35 GB | ~18 GB bf16, ~9 GB with CUDA offload |
+| z-image-turbo-pixel | 33.0 GB | ~34 GB (experimental, not downloaded or benchmarked here) |

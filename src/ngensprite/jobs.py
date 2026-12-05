@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import builtins
 import hashlib
 import json
 import sqlite3
@@ -58,7 +59,7 @@ class JobStore:
             job = self._cache.get(Job.model_validate_json(row[0]).id) or Job.model_validate_json(row[0])
             return job, row[1]
 
-    def list(self, status: str | None = None, limit: int = 50, offset: int = 0) -> list[Job]:
+    def list(self, status: str | None = None, limit: int = 50, offset: int = 0) -> builtins.list[Job]:
         with self._lock:
             if status:
                 rows = self._db.execute(
@@ -69,7 +70,7 @@ class JobStore:
                                         (limit, offset)).fetchall()
             return [self._cache.get(r[0]) or Job.model_validate_json(r[1]) for r in rows]
 
-    def unfinished(self) -> list[Job]:
+    def unfinished(self) -> builtins.list[Job]:
         with self._lock:
             rows = self._db.execute("SELECT data FROM jobs WHERE status IN ('queued','running') ORDER BY created_at"
                                     ).fetchall()

@@ -99,7 +99,7 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
 
     api = APIRouter(prefix="/api/v1")
 
-    def service() -> EngineService:
+    def get_service() -> EngineService:
         return svc
 
     # ------------------------------------------------------------------ meta / auth
@@ -124,34 +124,34 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
         return resp
 
     @api.get("/capabilities")
-    async def capabilities(s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def capabilities(s: EngineService = Depends(get_service)) -> dict[str, Any]:
         return await s.capabilities()
 
     @api.get("/hardware")
-    async def hardware(refresh: bool = False, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def hardware(refresh: bool = False, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         return await asyncio.to_thread(s.hardware.report, refresh)
 
     @api.get("/profiles")
-    async def profiles(s: EngineService = Depends(service)) -> list[dict[str, Any]]:
+    async def profiles(s: EngineService = Depends(get_service)) -> list[dict[str, Any]]:
         return (await s.capabilities())["profiles"]
 
     @api.get("/preferences")
-    async def get_prefs(s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def get_prefs(s: EngineService = Depends(get_service)) -> dict[str, Any]:
         return s.prefs.data
 
     @api.put("/preferences")
-    async def put_prefs(body: dict[str, Any], s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def put_prefs(body: dict[str, Any], s: EngineService = Depends(get_service)) -> dict[str, Any]:
         if "profile" in body and body["profile"] not in (None, "low", "medium", "high", "extra-high", "max"):
             raise ServiceError("invalid_preference", "unknown profile")
         return s.prefs.update(body)
 
     # ------------------------------------------------------------------ engines
     @api.get("/engines")
-    async def engines(s: EngineService = Depends(service)) -> list[dict[str, Any]]:
+    async def engines(s: EngineService = Depends(get_service)) -> list[dict[str, Any]]:
         return (await s.capabilities())["engines"]
 
     @api.get("/engines/{engine_id}")
-    async def engine(engine_id: str, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def engine(engine_id: str, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         for e in (await s.capabilities())["engines"]:
             if e["id"] == engine_id:
                 e["benchmarks"] = [q.model_dump(mode="json") for q in s.quals.for_engine(engine_id)]
@@ -160,24 +160,24 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
 
     @api.post("/engines/{engine_id}/install", status_code=202)
     async def install(engine_id: str, body: InstallRequest | None = None,
-                      s: EngineService = Depends(service)) -> JobAccepted:
+                      s: EngineService = Depends(get_service)) -> JobAccepted:
         b = body or InstallRequest(engine_id=engine_id)
         return await s.submit_install(engine_id, b.variant, b.benchmark)
 
     @api.post("/engines/{engine_id}/benchmark", status_code=202)
     async def benchmark(engine_id: str, body: BenchmarkRequest | None = None,
-                        s: EngineService = Depends(service)) -> JobAccepted:
+                        s: EngineService = Depends(get_service)) -> JobAccepted:
         b = body or BenchmarkRequest(engine_id=engine_id)
         return await s.submit_benchmark(engine_id, b.variant, b.quick)
 
     @api.post("/engines/{engine_id}/verify")
-    async def verify(engine_id: str, deep: bool = False, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def verify(engine_id: str, deep: bool = False, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         m = s._manifest(engine_id)
         problems = await asyncio.to_thread(s.packages.verify, m, deep)
         return {"engine_id": engine_id, "ok": not problems, "problems": problems, "deep": deep}
 
     @api.delete("/engines/{engine_id}")
-    async def remove(engine_id: str, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def remove(engine_id: str, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         m = s._manifest(engine_id)
         for w in s.workers.values():
             if w.loaded == engine_id:
@@ -188,32 +188,32 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
 
     # ------------------------------------------------------------------ jobs
     @api.post("/generate", status_code=202)
-    async def generate(req: GenerateRequest, s: EngineService = Depends(service)) -> JobAccepted:
+    async def generate(req: GenerateRequest, s: EngineService = Depends(get_service)) -> JobAccepted:
         return await s.submit_generate(req)
 
     @api.post("/convert", status_code=202)
-    async def convert(req: ConvertRequest, s: EngineService = Depends(service)) -> JobAccepted:
+    async def convert(req: ConvertRequest, s: EngineService = Depends(get_service)) -> JobAccepted:
         return await s.submit_convert(req)
 
     @api.get("/jobs")
     async def jobs(status: str | None = None, limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
-                   s: EngineService = Depends(service)) -> list[dict[str, Any]]:
+                   s: EngineService = Depends(get_service)) -> list[dict[str, Any]]:
         return [j.model_dump(mode="json") for j in s.jobs.list(status, limit, offset)]
 
     @api.get("/jobs/{job_id}")
-    async def job(job_id: str, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def job(job_id: str, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         j = s.jobs.get(job_id)
         if j is None:
             raise ServiceError("not_found", "job not found", 404)
         return j.model_dump(mode="json")
 
     @api.post("/jobs/{job_id}/cancel")
-    async def cancel(job_id: str, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def cancel(job_id: str, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         return s.cancel(job_id).model_dump(mode="json")
 
     @api.get("/events")
     async def events(request: Request, job_id: str | None = None,
-                     s: EngineService = Depends(service)) -> StreamingResponse:
+                     s: EngineService = Depends(get_service)) -> StreamingResponse:
         q = s.subscribe()
 
         async def stream() -> AsyncIterator[bytes]:
@@ -240,24 +240,24 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
 
     # ------------------------------------------------------------------ projects & assets
     @api.get("/projects")
-    async def projects(s: EngineService = Depends(service)) -> list[dict[str, Any]]:
+    async def projects(s: EngineService = Depends(get_service)) -> list[dict[str, Any]]:
         usage = await asyncio.to_thread(s.workspace.project_usage)
         return [{**p, "size_bytes": usage.get(p["name"], 0)} for p in s.workspace.projects()]
 
     @api.post("/projects", status_code=201)
-    async def create_project(body: ProjectCreate, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def create_project(body: ProjectCreate, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         s.workspace.ensure_project(body.name)
         return {"name": body.name}
 
     @api.get("/projects/{name}/export")
-    async def export_project(name: str, s: EngineService = Depends(service)) -> Response:
+    async def export_project(name: str, s: EngineService = Depends(get_service)) -> Response:
         data = await asyncio.to_thread(s.workspace.export_project, name)
         return Response(data, media_type="application/zip",
                         headers={"Content-Disposition": f'attachment; filename="{name}.zip"'})
 
     @api.post("/projects/import")
     async def import_project(file: UploadFile = File(...), name: str | None = None,
-                             s: EngineService = Depends(service)) -> dict[str, Any]:
+                             s: EngineService = Depends(get_service)) -> dict[str, Any]:
         data = await file.read(settings.max_upload_bytes * 10 + 1)
         if len(data) > settings.max_upload_bytes * 10:
             raise ServiceError("payload_too_large", "archive too large", 413)
@@ -266,16 +266,16 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
     @api.get("/assets")
     async def assets(project: str | None = None, q: str | None = None, asset_type: str | None = None,
                      source: str | None = None, limit: int = Query(50, ge=1, le=500), offset: int = Query(0, ge=0),
-                     s: EngineService = Depends(service)) -> dict[str, Any]:
+                     s: EngineService = Depends(get_service)) -> dict[str, Any]:
         items, total = s.workspace.find(project, q, asset_type, source, limit, offset)
         return {"total": total, "items": [m.model_dump(mode="json") for m in items]}
 
     @api.get("/assets/{asset_id}")
-    async def asset(asset_id: str, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def asset(asset_id: str, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         return s.workspace.get_meta(asset_id).model_dump(mode="json")
 
     @api.get("/assets/{asset_id}/image")
-    async def asset_image(asset_id: str, scale: str = "1", s: EngineService = Depends(service)) -> Response:
+    async def asset_image(asset_id: str, scale: str = "1", s: EngineService = Depends(get_service)) -> Response:
         if scale == "1":
             data = s.workspace.read_png(asset_id)
         else:
@@ -293,7 +293,7 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
 
     @api.get("/assets/{asset_id}/export")
     async def asset_export(asset_id: str, format: str = "png", scale: int = Query(1, ge=1, le=32),
-                           s: EngineService = Depends(service)) -> Response:
+                           s: EngineService = Depends(get_service)) -> Response:
         if format not in FORMATS:
             raise ServiceError("invalid_format", f"format must be one of {', '.join(FORMATS)}")
         meta = s.workspace.get_meta(asset_id)
@@ -302,7 +302,7 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
         return Response(data, media_type=media, headers={"Content-Disposition": f'attachment; filename="{fname}"'})
 
     @api.post("/assets", status_code=201)
-    async def save_asset(body: AssetSave, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def save_asset(body: AssetSave, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         try:
             img = load_rgba(decode_b64(body.data, settings.max_upload_bytes))
         except ImageDecodeError as e:
@@ -330,17 +330,17 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
         return meta.model_dump(mode="json")
 
     @api.patch("/assets/{asset_id}")
-    async def update_asset(asset_id: str, body: AssetUpdate, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def update_asset(asset_id: str, body: AssetUpdate, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         return s.workspace.update_meta(asset_id, name=body.name, tags=body.tags).model_dump(mode="json")
 
     @api.delete("/assets/{asset_id}")
-    async def delete_asset(asset_id: str, s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def delete_asset(asset_id: str, s: EngineService = Depends(get_service)) -> dict[str, Any]:
         s.workspace.delete_asset(asset_id)
         return {"deleted": asset_id}
 
     # ------------------------------------------------------------------ storage
     @api.get("/storage")
-    async def storage(s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def storage(s: EngineService = Depends(get_service)) -> dict[str, Any]:
         usage = await asyncio.to_thread(s.workspace.project_usage)
         return {"workspace": str(s.workspace.root), "projects": usage,
                 "models": await asyncio.to_thread(s.packages.usage),
@@ -348,16 +348,16 @@ def create_app(settings: Settings | None = None, service: EngineService | None =
                               for i in s.packages.installed()]}
 
     @api.post("/storage/index/rebuild")
-    async def rebuild(s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def rebuild(s: EngineService = Depends(get_service)) -> dict[str, Any]:
         return {"indexed": await asyncio.to_thread(s.workspace.rebuild_index)}
 
     @api.post("/storage/backup")
-    async def backup(s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def backup(s: EngineService = Depends(get_service)) -> dict[str, Any]:
         out = await asyncio.to_thread(s.workspace.backup, settings.data_dir.expanduser() / "backups")
         return {"backup": out.name, "size": out.stat().st_size}
 
     @api.post("/storage/models/gc")
-    async def gc(s: EngineService = Depends(service)) -> dict[str, Any]:
+    async def gc(s: EngineService = Depends(get_service)) -> dict[str, Any]:
         freed = await asyncio.to_thread(s.packages.gc)
         freed += await asyncio.to_thread(s.packages.clear_partial)
         return {"freed_bytes": freed}

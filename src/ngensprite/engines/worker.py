@@ -180,9 +180,8 @@ class DeviceWorker:
                         err = msg["error"]
                         if err["code"] == "out_of_memory":
                             self.loaded = None
-                        e = EngineError(err["code"], err["message"], err.get("retryable", False),
-                                        err.get("alternatives"))
-                        raise e
+                        raise EngineError(err["code"], err["message"], err.get("retryable", False),
+                                          err.get("alternatives"))
             finally:
                 self.busy_job = None
 
