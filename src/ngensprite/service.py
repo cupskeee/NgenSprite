@@ -688,6 +688,8 @@ class EngineService:
                 from .validate import validate
 
                 c.width, c.height = src.shape[1], src.shape[0]
+                # validate the file as it is: transparency is a property of the image, not a demand
+                c.transparent = req.transparent_background or bool((src[..., 3] < 255).any())
                 rep = validate(src, c, "tile" if c.seamless else None)
                 return JobResult(data={"validation": rep.model_dump(mode="json")})
             res = process(src, c, seed=0, native=False, auto_size=auto)

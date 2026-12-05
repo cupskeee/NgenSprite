@@ -291,3 +291,11 @@ def test_csv_env_settings(monkeypatch, tmp_path):
     monkeypatch.setenv("NGENSPRITE_ALLOWED_ORIGINS", "https://studio.lan")
     s = Settings(data_dir=tmp_path)
     assert s.allowed_hosts == ["localhost", "studio.lan"] and s.allowed_origins == ["https://studio.lan"]
+
+
+def test_validate_only_accepts_transparent_sprites(client):
+    j = wait(client, gen(client)["job_id"])  # procedural sprite with a transparent background
+    aid = j["result"]["asset_ids"][0]
+    r = client.post("/api/v1/convert", json={"image": {"asset_id": aid}, "validate_only": True, "max_colors": 64})
+    v = wait(client, r.json()["job_id"])["result"]["data"]["validation"]
+    assert v["compliant"], [c for c in v["checks"] if not c["passed"]]
