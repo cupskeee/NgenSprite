@@ -1,0 +1,41 @@
+name: Benchmark submission
+description: Share NgenSprite benchmark results from your hardware (Kaggle notebook or `ngensprite benchmark`)
+title: "[benchmark] <engine> on <GPU/CPU>"
+labels: [benchmark]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks! Results from hardware we haven't measured (NVIDIA, AMD, Intel, Windows) are especially useful.
+        Run the [Kaggle notebook](https://github.com/cupskeee/NgenSprite/blob/main/benchmarks/notebooks/kaggle_benchmark.ipynb)
+        or `ngensprite benchmark -e <engine> --seeds 2`. **Before attaching `engine.log` from v0.1.0, remove the line containing `#token=`.**
+  - type: input
+    id: engine
+    attributes: { label: Engine, placeholder: lilipixel-v1 }
+    validations: { required: true }
+  - type: input
+    id: hardware
+    attributes: { label: GPU / CPU and memory, placeholder: "NVIDIA RTX 3060 12 GB, Ryzen 5 5600X, 32 GB RAM" }
+    validations: { required: true }
+  - type: input
+    id: environment
+    attributes: { label: OS, Python, PyTorch, NgenSprite version, placeholder: "Windows 11, Python 3.12, torch 2.11+cu128, ngensprite 0.1.1" }
+    validations: { required: true }
+  - type: dropdown
+    id: status
+    attributes:
+      label: Qualification result
+      options: [Verified, Slow, Failed, Incompatible, Untested]
+    validations: { required: true }
+  - type: textarea
+    id: report
+    attributes:
+      label: report.md
+      description: Paste the contents of `report.md` from the results folder.
+      render: markdown
+    validations: { required: true }
+  - type: textarea
+    id: files
+    attributes:
+      label: Files
+      description: Drag in the results zip (or `report.json`, `qualification.json` and `sheet_<engine>.png`).

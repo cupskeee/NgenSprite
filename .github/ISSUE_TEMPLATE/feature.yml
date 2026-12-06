@@ -1,0 +1,11 @@
+name: Feature request
+description: Suggest an engine, asset type, editor tool or integration
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes: { label: What would you like, description: "The workflow or asset you want to make, and why existing features don't cover it." }
+    validations: { required: true }
+  - type: textarea
+    id: notes
+    attributes: { label: Anything else, description: "Models (with licence), prior art, sketches." }

@@ -1,0 +1,24 @@
+name: Bug report
+description: Something doesn't work as documented
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: "What you did, what you expected, what happened instead." }
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: NgenSprite version, placeholder: "output of `ngensprite version`" }
+    validations: { required: true }
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Where
+      options: [Local Engine (studio), CLI, REST API, MCP (stdio), MCP (HTTP), No Local Engine (browser), Docker / self-hosted]
+    validations: { required: true }
+  - type: textarea
+    id: env
+    attributes: { label: Environment, description: "OS, GPU, and `ngensprite hardware` output if inference is involved." }
+  - type: textarea
+    id: logs
+    attributes: { label: Logs, description: "Relevant output. Remove any line containing `#token=` first.", render: text }
