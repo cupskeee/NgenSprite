@@ -14,6 +14,26 @@ and versions follow [Semantic Versioning](https://semver.org/). 0.x releases are
   onnxruntime glue started its worker threads from our own jobs-worker script, so they never became
   ready. The glue is now served as its own file and onnxruntime is pointed at it.
 
+- Browser studio: progress, Cancel and new submissions froze while LiliPixel was generating (the
+  worker never returned to its message loop between sampling steps). Progress now updates every step
+  and Cancel takes effect within a second.
+- Opening the browser studio in a second tab no longer marks the first tab's running download or
+  generation as interrupted (only one tab recovers jobs, via a Web Lock).
+
+### Changed
+- Studio first-run flow (decision D14): Generate has an engine switch (Procedural · instant / AI,
+  plus Auto on the local engine). Choosing AI when it isn't installed downloads it and then makes
+  your sprite in one step, with an honest size/speed note and a download indicator on every page.
+  AI defaults to 1 variant, size and type choices follow the engine, and the Generate button shows
+  a time estimate measured on this device.
+- Results stay on the Generate page across reloads and page switches; each result has a PNG
+  download. Notes are shown once, errors are explained in plain language, empty prompts are blocked.
+- Engines page: engines first, live progress with Cancel and resume, honest install dialog,
+  readable benchmark results; hardware details and routing profiles are collapsed.
+- Auto now says why it skipped an installed AI engine (fallbacks are never silent).
+- Settings: clearer storage labels and a "Keep my data" (persistent storage) button. Assets:
+  "Export all projects" from the default view. Mobile layout fits the screen; modals manage focus.
+
 ### Added
 - Hosted No Local Engine studio at https://ngensprite.yusuframadhan.dev (Cloudflare static assets,
   in-browser LiliPixel on WebGPU or WASM). Assets over the host's 25 MiB per-file limit (the WebGPU

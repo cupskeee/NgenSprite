@@ -19,12 +19,19 @@ export function SettingsPage() {
             <dt>Workspace</dt><dd className="mono">{st.workspace}</dd>
             {Object.entries(st.projects).map(([p, b]) => <span key={p} style={{ display: 'contents' }}><dt>Project {p}</dt><dd>{formatBytes(b)}</dd></span>)}
             {st.models.blobs_bytes !== undefined && <><dt>Model cache</dt><dd>{formatBytes(st.models.blobs_bytes)}{st.models.partial_bytes ? ` (+${formatBytes(st.models.partial_bytes)} partial downloads)` : ''}</dd></>}
-            {st.models.usage_bytes !== undefined && <><dt>Browser storage</dt><dd>{formatBytes(st.models.usage_bytes)} of {formatBytes(st.models.quota_bytes)} quota · {st.models.persisted ? 'persistent' : 'may be evicted by the browser'}</dd></>}
-            {st.models.free_bytes !== undefined && <><dt>Free disk</dt><dd>{formatBytes(st.models.free_bytes)}</dd></>}
+            {st.models.usage_bytes !== undefined && <><dt>Browser storage</dt><dd>{formatBytes(st.models.usage_bytes)} used of {formatBytes(st.models.quota_bytes)} allowed for this site · {st.models.persisted ? 'kept (persistent)' : 'the browser may clear it when space runs low'}</dd></>}
+            {st.models.free_bytes !== undefined && <><dt>{rt.kind === 'browser' ? 'Storage left for this site' : 'Free disk'}</dt><dd>{formatBytes(st.models.free_bytes)}</dd></>}
             {st.installed.map((i) => <span key={i.engine_id} style={{ display: 'contents' }}><dt>{i.engine_id}</dt><dd>{i.version} · {formatBytes(i.size)}</dd></span>)}
           </dl>
         )}
         <div className="row wrap gap-s">
+          {rt.kind === 'browser' && st && !st.models.persisted && navigator.storage?.persist && (
+            <button className="btn small primary" onClick={async () => {
+              const ok = await navigator.storage.persist().catch(() => false);
+              toast(ok ? 'This browser will keep your projects and models' : 'The browser declined; it decides based on how often you use the site. Export your projects to keep backups.', ok ? 'ok' : 'info');
+              void load();
+            }}>Keep my data</button>
+          )}
           <button className="btn small" onClick={async () => { const n = await rt.rebuildIndex(); toast(`Index rebuilt from project files: ${n} assets`, 'ok'); bumpAssets(); }}>Rebuild index</button>
           {rt instanceof NativeRuntime && <button className="btn small" onClick={async () => { const r = await rt.backup(); toast(`Backup written: ${r.backup} (${formatBytes(r.size)})`, 'ok'); }}>Back up workspace</button>}
           {rt instanceof NativeRuntime && <button className="btn small ghost" onClick={async () => { const r = await rt.gcModels(); toast(`Freed ${formatBytes(r.freed_bytes)}`, 'ok'); void load(); }}>Clean model cache</button>}

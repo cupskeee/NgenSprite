@@ -1,11 +1,37 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import type { Capabilities, Job, Runtime } from '../runtime/types';
+import type { Capabilities, GenerateRequest, Job, Runtime } from '../runtime/types';
 import { errorMessage } from './util';
 
 interface Toast {
   id: number;
   kind: 'info' | 'error' | 'ok';
   text: string;
+}
+
+/** A generation waiting for an engine download to finish; submitted automatically afterwards. */
+export interface PendingGenerate {
+  installJobId: string;
+  engineId: string;
+  request: Partial<GenerateRequest>;
+}
+
+const SESSION_KEY = 'ngensprite.results';
+const PENDING_KEY = 'ngensprite.pending';
+function load<T>(key: string, fallback: T): T {
+  try {
+    const v = localStorage.getItem(key);
+    return v ? (JSON.parse(v) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+function persist(key: string, v: unknown): void {
+  try {
+    if (v === null) localStorage.removeItem(key);
+    else localStorage.setItem(key, JSON.stringify(v));
+  } catch {
+    /* storage full or disabled: state just won't survive a reload */
+  }
 }
 
 interface Ctx {
@@ -24,6 +50,12 @@ interface Ctx {
   editorAsset: string | null;
   referenceIds: string[];
   setReferenceIds: (ids: string[]) => void;
+  /** Generation jobs shown on the Generate page, newest first; kept across reloads. */
+  results: string[];
+  addResult: (jobId: string) => void;
+  removeResult: (jobId: string) => void;
+  pending: PendingGenerate | null;
+  setPending: (p: PendingGenerate | null) => void;
 }
 
 const C = createContext<Ctx | null>(null);
@@ -42,6 +74,13 @@ export function AppProvider({ rt, children }: { rt: Runtime; children: ReactNode
   const [editorAsset, setEditorAsset] = useState<string | null>(null);
   const [referenceIds, setReferenceIds] = useState<string[]>([]);
   const nextId = useRef(1);
+  const [results, setResults] = useState<string[]>(() => load<string[]>(SESSION_KEY, []));
+  const [pending, setPendingState] = useState<PendingGenerate | null>(() => load<PendingGenerate | null>(PENDING_KEY, null));
+  const addResult = useCallback((id: string) => setResults((r) => [id, ...r.filter((x) => x !== id)].slice(0, 20)), []);
+  const removeResult = useCallback((id: string) => setResults((r) => r.filter((x) => x !== id)), []);
+  const setPending = useCallback((p: PendingGenerate | null) => setPendingState(p), []);
+  useEffect(() => persist(SESSION_KEY, results), [results]);
+  useEffect(() => persist(PENDING_KEY, pending), [pending]);
 
   const toast = useCallback((text: string, kind: Toast['kind'] = 'info') => {
     const id = nextId.current++;
@@ -58,6 +97,37 @@ export function AppProvider({ rt, children }: { rt: Runtime; children: ReactNode
   }, [rt, toast]);
 
   const trackJob = useCallback((j: Job) => setJobs((m) => ({ ...m, [j.id]: { ...m[j.id], ...j } })), []);
+
+  // Load result jobs that are not among the most recent ones listed at start-up.
+  useEffect(() => {
+    for (const id of results) {
+      if (!jobs[id]) rt.getJob(id).then((j) => setJobs((m) => ({ ...m, [j.id]: { ...j, ...m[j.id] } }))).catch(() => setResults((r) => r.filter((x) => x !== id)));
+    }
+  }, [rt, results.join(',')]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Submit a generation that was waiting for its engine download.
+  const pendingInstall = pending ? jobs[pending.installJobId] : undefined;
+  useEffect(() => {
+    if (!pending || !pendingInstall) return;
+    if (pendingInstall.status === 'succeeded') {
+      const req = pending.request;
+      setPendingState(null);
+      void (async () => {
+        try {
+          const acc = await rt.generate(req);
+          const j = await rt.getJob(acc.job_id);
+          setJobs((m) => ({ ...m, [j.id]: { ...m[j.id], ...j } }));
+          addResult(acc.job_id);
+          void refreshCaps();
+        } catch (e) {
+          toast(`The download finished, but generating failed: ${errorMessage(e)}`, 'error');
+        }
+      })();
+    } else if (pendingInstall.status === 'failed' || pendingInstall.status === 'cancelled') {
+      setPendingState(null);
+      if (pendingInstall.status === 'failed') toast('The model download failed, so your AI sprite was not generated. Try the download again from Generate or Engines.', 'error');
+    }
+  }, [pending, pendingInstall?.status]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     void refreshCaps();
@@ -86,8 +156,9 @@ export function AppProvider({ rt, children }: { rt: Runtime; children: ReactNode
         window.location.hash = '#/editor';
       },
       editorAsset, referenceIds, setReferenceIds,
+      results, addResult, removeResult, pending, setPending,
     }),
-    [rt, caps, refreshCaps, jobs, trackJob, toast, toasts, assetVersion, editorAsset, referenceIds],
+    [rt, caps, refreshCaps, jobs, trackJob, toast, toasts, assetVersion, editorAsset, referenceIds, results, addResult, removeResult, pending, setPending],
   );
   return <C.Provider value={value}>{children}</C.Provider>;
 }

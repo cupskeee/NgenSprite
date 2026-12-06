@@ -48,7 +48,7 @@ scope.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         result = await r.submitConvert(args[0] as never);
         break;
       case 'install':
-        result = await r.submitInstall(args[0] as string);
+        result = await r.submitInstall(args[0] as string, args[1] !== false);
         break;
       case 'benchmark':
         result = await r.submitBenchmark(args[0] as string);

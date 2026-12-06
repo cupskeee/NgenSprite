@@ -60,7 +60,9 @@ export function AssetsPage() {
           <input placeholder="New project" value={newProject} onChange={(e) => setNewProject(e.target.value)} aria-label="New project name" pattern="[A-Za-z0-9][A-Za-z0-9 _.\-]{0,63}" required />
           <button className="btn small" type="submit">Create</button>
         </form>
-        {project && <button className="btn small ghost" onClick={async () => downloadBlob(await rt.exportProject(project), `${project}.zip`)}>Export project</button>}
+        {project
+          ? <button className="btn small ghost" onClick={async () => downloadBlob(await rt.exportProject(project), `${project}.zip`)}>Export project</button>
+          : projects.length > 0 && <button className="btn small ghost" title="One zip per project" onClick={async () => { for (const p of projects) downloadBlob(await rt.exportProject(p.name), `${p.name}.zip`); }}>Export all projects</button>}
         <label className="btn small ghost">Import project<input type="file" accept=".zip,application/zip" hidden onChange={(e) => importZip(e.target.files?.[0])} /></label>
       </div>
       <p className="small muted">{total} asset{total === 1 ? '' : 's'}{rt.kind === 'browser' ? ' · stored in this browser — export projects to keep backups' : ''}</p>

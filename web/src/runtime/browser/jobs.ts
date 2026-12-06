@@ -86,8 +86,22 @@ export class JobRunner {
 
   constructor(private store: Store, private post: (job: Job) => void) {}
 
-  /** Restore unfinished jobs after a page reload (worker restart): re-queue once, else fail. */
+  /**
+   * Restore unfinished jobs after a page reload (worker restart): re-queue once, else fail.
+   * Only the first open tab recovers: its jobs are still running in that tab's worker, and a second
+   * tab must not fail or re-run them. The Web Lock is held for the worker's lifetime.
+   */
   async recover(): Promise<void> {
+    const locks = (globalThis.navigator as Navigator | undefined)?.locks;
+    if (locks) {
+      const owner = await new Promise<boolean>((resolve) => {
+        void locks.request('ngensprite-runtime-owner', { ifAvailable: true }, (lock) => {
+          resolve(lock !== null);
+          return lock ? new Promise<void>(() => {}) : undefined;
+        });
+      });
+      if (!owner) return;
+    }
     for (const j of await this.store.listJobs(500)) {
       if (j.status === 'queued' || j.status === 'running') {
         if (j.status === 'running' && (j.attempts > 1 || j.kind === 'install')) {
@@ -105,8 +119,8 @@ export class JobRunner {
 
   private async save(job: Job, hash?: string): Promise<void> {
     this.jobs.set(job.id, job);
+    this.post(structuredClone(job)); // tell the page first; persisting must not delay progress
     await this.store.putJob(job, hash);
-    this.post(structuredClone(job));
   }
 
   private queued(): number {
@@ -182,12 +196,12 @@ export class JobRunner {
     return { job_id: job.id, status: job.status, deduplicated: false };
   }
 
-  async submitInstall(engineId: string): Promise<JobAccepted> {
+  async submitInstall(engineId: string, benchmark = true): Promise<JobAccepted> {
     if (engineId !== LILIPIXEL_ONNX.id) throw new JobError('nothing_to_install', `${engineId} has no downloadable files`);
     for (const j of this.jobs.values()) {
       if (j.kind === 'install' && j.engine === engineId && !TERMINAL.has(j.status)) return { job_id: j.id, status: j.status, deduplicated: true };
     }
-    const job = newJob('install', { engine_id: engineId, benchmark: true }, null);
+    const job = newJob('install', { engine_id: engineId, benchmark }, null);
     job.engine = engineId;
     await this.save(job);
     this.enqueue(job);
@@ -263,7 +277,7 @@ export class JobRunner {
       const notes: string[] = [];
       if (status === 'untested' || status === 'failed') {
         if (!req.allow_unverified) throw new JobError('unverified', `${req.engine} qualification is '${status}' on ${device}; benchmark it or set allow_unverified`, 422);
-        notes.push(`attempting ${status} configuration ${req.engine} on ${device}`);
+        notes.push(`${req.engine} ran before it was benchmarked on ${device} (${status} configuration)`);
       } else if (status === 'slow') notes.push(`${req.engine} is qualified as Slow on ${device}`);
       return { engine: req.engine, device, notes };
     }
@@ -287,6 +301,14 @@ export class JobRunner {
       return { engine: LILIPIXEL_ONNX.id, device, notes };
     }
     if (!st.installed && !['tileset', 'animation'].includes(at)) notes.push('no qualified AI engine installed for this request; used procedural generator');
+    else if (st.installed && !useLili) {
+      const why = !liliSupports ? `it supports ${LILIPIXEL_ONNX.asset_types.join('/')} up to 64 px without references`
+        : req.mode === 'fast' ? 'Fast mode prefers the instant generator'
+          : ['tile', 'tileset', 'animation'].includes(at) ? `the procedural generator handles ${at}s`
+            : st.qual?.status === 'failed' ? 'its benchmark failed on this device'
+              : `it is rated ${st.qual?.status ?? 'untested'} on this device`;
+      notes.push(`${LILIPIXEL_ONNX.id} is installed but Auto used the procedural generator because ${why}; choose the AI engine to use it`);
+    }
     return { engine: 'procedural', device: 'cpu', notes };
   }
 
@@ -386,8 +408,11 @@ export class JobRunner {
     if (!this.lili) this.lili = new LiliOnnx(store);
     const timings: Record<string, number | string> = {};
     let best: LiliVariant | null = null;
-    for (const v of await candidateVariants()) {
+    const variants = await candidateVariants();
+    const stage = this.progressCb(job, 0, 0.1);
+    for (const [i, v] of variants.entries()) {
       if (this.cancelFlags.has(job.id)) throw new LiliError('cancelled', 'job cancelled');
+      stage(i / variants.length, `testing ${v.startsWith('webgpu') ? 'GPU (WebGPU)' : 'CPU (WASM)'} ${v.endsWith('f16') ? 'half precision' : ''}`.trim());
       try {
         await this.lili.load(v);
         const task = liliTranslate(normalizeGenerate({ prompt: 'red potion', asset_type: 'item', width: 16, height: 16 }), [1]);
@@ -547,7 +572,8 @@ export class JobRunner {
         if (t - last < 500) return;
         last = t;
         job.progress = round((0.95 * done) / Math.max(1, total), 4);
-        job.stage = `downloading ${file} (${(done / 1e9).toFixed(2)}/${(total / 1e9).toFixed(2)} GB)`;
+        job.stage = `downloading model (${(done / 1e9).toFixed(2)} of ${(total / 1e9).toFixed(2)} GB)`;
+        void file;
         void this.save(job);
       }, this.cancelled(job.id), endpoint);
     } catch (e) {

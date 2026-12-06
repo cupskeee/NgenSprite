@@ -78,3 +78,17 @@ Each entry gives the affected requirement, the decision, the justification and i
 * `CharlZKP/LiliPixel-V1-190M-ONNX` (OpenMDW-1.1) is pinned to a commit. onnxruntime-web runs it
   on WebGPU when available, with a WASM fallback. Downloads go to OPFS, falling back to the Cache
   API, with per-file SHA-256 checks. This is an unofficial export; see LICENSES.md.
+
+## D14. Studio first-run flow: explicit AI choice, install without a blocking benchmark
+* **Requirement:** §3 "attempt unverified configurations with warnings"; engines are qualified by
+  measured benchmarks.
+* Generate offers an engine switch (Auto on the local engine, Procedural, AI). Choosing **AI** is an
+  explicit override: an installed engine that has not been benchmarked yet runs with a recorded
+  warning in `job.fallbacks`, without a separate "allow unverified" tick. An engine whose benchmark
+  *failed* still needs an explicit "Run anyway".
+* Choosing AI before it is installed offers one action: accept the licences, download, then run the
+  pending request. That install skips the automatic benchmark (`benchmark: false`), so the first
+  sprite isn't queued behind a multi-minute suite. Automatic routing (Auto) still uses only
+  benchmarked engines; the benchmark stays available on Engines.
+* Time estimates in the UI come from finished jobs on this device, else the benchmark. They never
+  change the qualification.

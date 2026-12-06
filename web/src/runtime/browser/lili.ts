@@ -348,6 +348,9 @@ export class LiliOnnx {
     const emb = new Float32Array(B * N * DIM);
     const patchVec = new Float32Array(pin);
     for (let step = 0; step < task.steps; step++) {
+      // onnxruntime's wasm run resolves without yielding to the event loop, so without this macrotask
+      // break the worker could not receive cancel/submit messages or deliver progress until the job ended.
+      await new Promise((r) => setTimeout(r, 0));
       if (cancelled()) throw new LiliError('cancelled', 'job cancelled');
       // patch-in (no bias): img_emb[b, i*n+j, :] = W @ patch
       for (let bb = 0; bb < B; bb++) {

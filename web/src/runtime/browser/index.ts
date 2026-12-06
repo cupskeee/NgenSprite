@@ -170,8 +170,8 @@ export class BrowserRuntime implements Runtime {
     return () => this.listeners.delete(cb);
   }
 
-  installEngine(engineId: string): Promise<JobAccepted> {
-    return this.call('install', engineId);
+  installEngine(engineId: string, opts: { benchmark?: boolean } = {}): Promise<JobAccepted> {
+    return this.call('install', engineId, opts.benchmark ?? true);
   }
 
   benchmarkEngine(engineId: string): Promise<JobAccepted> {

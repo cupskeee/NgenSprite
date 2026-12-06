@@ -1,7 +1,8 @@
-import { cloneElement, isValidElement, useEffect, useState, type ReactElement, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { useApp } from '../lib/store';
 import type { AssetMeta, Job } from '../runtime/types';
 import { cx, formatSeconds } from '../lib/util';
+import { errorCopy, timeLeft } from '../lib/ai';
 
 /** Native-resolution image shown with nearest-neighbour scaling over a transparency checkerboard. */
 export function PixelImage({ assetId, alt, size = 128, scale = 'auto', version }: { assetId: string; alt: string; size?: number; scale?: number | 'auto'; version?: number }) {
@@ -51,36 +52,81 @@ export function ProgressBar({ value, label }: { value: number; label?: string })
   );
 }
 
-export function JobLine({ job, onCancel }: { job: Job; onCancel?: () => void }) {
+/** Re-render every second while active (for elapsed/remaining time). */
+export function useTick(active: boolean): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    if (!active) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [active]);
+  return now;
+}
+
+export function JobError({ error }: { error: NonNullable<Job['error']> }) {
+  const copy = errorCopy(error.code);
+  if (!copy) return <div className="small error-text">{error.message}</div>;
+  return (
+    <div className="small error-text">
+      {copy}
+      <details className="error-detail"><summary>Details</summary><code>{error.code}: {error.message}</code></details>
+    </div>
+  );
+}
+
+export function JobLine({ job, onCancel, title }: { job: Job; onCancel?: () => void; title?: ReactNode }) {
   const active = job.status === 'running' || job.status === 'queued';
+  const now = useTick(job.status === 'running');
   const dur = job.started_at && job.finished_at ? (Date.parse(job.finished_at) - Date.parse(job.started_at)) / 1000 : null;
+  const left = timeLeft(job, now);
   return (
     <div className={cx('job-line', job.status)}>
       <div className="job-head">
         <StatusBadge status={job.status} />
-        <span className="mono small">{job.kind}</span>
-        {job.engine && <span className="mono small muted">{job.engine}{job.device ? ` · ${job.device}` : ''}</span>}
+        {title ?? <>
+          <span className="mono small">{job.kind}</span>
+          {job.engine && <span className="mono small muted">{job.engine}{job.device ? ` · ${job.device}` : ''}</span>}
+        </>}
         <span className="spacer" />
         {dur !== null && <span className="small muted">{formatSeconds(dur)}</span>}
-        {active && onCancel && <button className="btn small ghost" onClick={onCancel}>Cancel</button>}
+        {active && onCancel && <button className="btn small ghost" onClick={onCancel} disabled={job.stage === 'cancelling'}>{job.stage === 'cancelling' ? 'Cancelling…' : 'Cancel'}</button>}
       </div>
       {active && <ProgressBar value={job.progress ?? 0} label={`${job.kind} progress`} />}
-      {active && job.stage && <div className="small muted">{job.stage}</div>}
-      {job.error && <div className="small error-text">{job.error.code}: {job.error.message}{job.error.alternatives?.length ? ` — try: ${job.error.alternatives.join(', ')}` : ''}</div>}
+      {active && (job.stage || left) && <div className="small muted">{job.status === 'queued' ? 'waiting for the job ahead to finish' : job.stage}{left ? ` · ${left}` : ''}</div>}
+      {job.error && <JobError error={job.error} />}
       {job.fallbacks?.length > 0 && <ul className="notes">{job.fallbacks.map((f, i) => <li key={i}>{f}</li>)}</ul>}
     </div>
   );
 }
 
 export function Modal({ title, onClose, children, wide }: { title: string; onClose: () => void; children: ReactNode; wide?: boolean }) {
+  const box = useRef<HTMLDivElement>(null);
+  const close = useRef(onClose);
+  close.current = onClose;
   useEffect(() => {
-    const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
+    const opener = document.activeElement as HTMLElement | null;
+    const focusables = () => Array.from(box.current?.querySelectorAll<HTMLElement>('button, [href], input, select, textarea, summary, [tabindex]:not([tabindex="-1"])') ?? []).filter((el) => !el.hasAttribute('disabled'));
+    // Focus the first action in the body (not the close button), else the first control.
+    const first = focusables();
+    (first.find((el) => el.closest('.modal-body')) ?? first[0])?.focus();
+    const k = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') close.current();
+      if (e.key !== 'Tab') return;
+      const els = focusables();
+      if (!els.length) return;
+      const [a, z] = [els[0], els[els.length - 1]];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    };
     window.addEventListener('keydown', k);
-    return () => window.removeEventListener('keydown', k);
-  }, [onClose]);
+    return () => {
+      window.removeEventListener('keydown', k);
+      opener?.focus?.();
+    };
+  }, []);
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div className={cx('modal', wide && 'wide')} role="dialog" aria-modal="true" aria-label={title}>
+      <div ref={box} className={cx('modal', wide && 'wide')} role="dialog" aria-modal="true" aria-label={title}>
         <div className="modal-head">
           <h2>{title}</h2>
           <button className="icon-btn" aria-label="Close" onClick={onClose}>×</button>

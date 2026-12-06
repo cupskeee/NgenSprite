@@ -124,8 +124,8 @@ export class NativeRuntime implements Runtime {
     this.es = es;
   }
 
-  installEngine(id: string): Promise<JobAccepted> {
-    return call(`/engines/${id}/install`, { method: 'POST', body: JSON.stringify({ engine_id: id, benchmark: true }) });
+  installEngine(id: string, opts: { benchmark?: boolean } = {}): Promise<JobAccepted> {
+    return call(`/engines/${id}/install`, { method: 'POST', body: JSON.stringify({ engine_id: id, benchmark: opts.benchmark ?? true }) });
   }
   benchmarkEngine(id: string): Promise<JobAccepted> {
     return call(`/engines/${id}/benchmark`, { method: 'POST', body: JSON.stringify({ engine_id: id, quick: true }) });

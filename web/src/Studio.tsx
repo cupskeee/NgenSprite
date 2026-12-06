@@ -1,4 +1,6 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useRef } from 'react';
+import type { Job } from './runtime/types';
+import { formatBytes, formatSeconds } from './lib/util';
 import { useApp, useHashRoute } from './lib/store';
 import { cx } from './lib/util';
 import { GeneratePage } from './pages/Generate';
@@ -25,6 +27,15 @@ export function Studio({ onExitBrowser }: { onExitBrowser: () => void }) {
   const { rt, caps, toasts, dismiss, jobs } = useApp();
   const active = Object.values(jobs).filter((j) => j.status === 'running' || j.status === 'queued').length;
   const page = route.split('/')[0];
+  const install = Object.values(jobs).find((j) => j.kind === 'install' && (j.status === 'running' || j.status === 'queued'));
+  const inBrowserWork = rt.kind === 'browser' && Object.values(jobs).some((j) => (j.status === 'running' || j.status === 'queued') && j.kind !== 'convert');
+  // Closing the tab stops in-browser downloads and inference; ask first.
+  useEffect(() => {
+    if (!inBrowserWork) return;
+    const h = (e: BeforeUnloadEvent) => { e.preventDefault(); e.returnValue = ''; };
+    window.addEventListener('beforeunload', h);
+    return () => window.removeEventListener('beforeunload', h);
+  }, [inBrowserWork]);
   return (
     <div className="studio">
       <a href="#main" className="skip-link">Skip to content</a>
@@ -41,6 +52,7 @@ export function Studio({ onExitBrowser }: { onExitBrowser: () => void }) {
             </a>
           ))}
         </nav>
+        {install && <DownloadPill job={install} total={caps?.engines.find((e) => e.id === install.engine)?.download_size ?? 0} />}
         <div className="runtime-badge" title={rt.kind === 'native' ? 'Native engine (local or self-hosted)' : 'Running entirely in this browser'}>
           <span className={cx('dot', rt.kind)} aria-hidden />
           {rt.kind === 'native' ? (caps?.deployment === 'self-hosted' ? 'Self-hosted engine' : 'Local engine') : 'Browser (no engine)'}
@@ -72,5 +84,25 @@ export function Studio({ onExitBrowser }: { onExitBrowser: () => void }) {
         ))}
       </div>
     </div>
+  );
+}
+
+/** Download progress visible on every page, with speed and time left measured from progress updates. */
+function DownloadPill({ job, total }: { job: Job; total: number }) {
+  const samples = useRef<{ t: number; p: number }[]>([]);
+  const p = job.progress ?? 0;
+  const now = Date.now();
+  const s = samples.current;
+  if (!s.length || s[s.length - 1].p !== p) s.push({ t: now, p });
+  while (s.length > 2 && now - s[0].t > 20_000) s.shift();
+  const first = s[0];
+  const rate = s.length > 1 && now > first.t ? (p - first.p) / ((now - first.t) / 1000) : 0; // fraction per second
+  const left = rate > 0 ? (0.95 - Math.min(p, 0.95)) / rate : null;
+  const speed = rate > 0 && total ? `${formatBytes((rate * total) / 0.95)}/s` : null;
+  return (
+    <a className="download-pill" href="#/engines" title="Model download: see Engines">
+      <span className="download-bar" style={{ width: `${Math.round(p * 100)}%` }} aria-hidden />
+      <span>{job.status === 'queued' ? 'Download waiting' : `AI model ${Math.round(p * 100)}%`}{speed ? ` · ${speed}` : ''}{left !== null && left > 1 ? ` · ${formatSeconds(left)} left` : ''}</span>
+    </a>
   );
 }

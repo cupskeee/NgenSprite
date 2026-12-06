@@ -118,7 +118,8 @@ export interface Runtime {
   /** Subscribe to job updates; returns an unsubscribe function. */
   subscribe(cb: (job: Job) => void): () => void;
 
-  installEngine(engineId: string): Promise<JobAccepted>;
+  /** benchmark (default true): qualify the engine automatically after the download. */
+  installEngine(engineId: string, opts?: { benchmark?: boolean }): Promise<JobAccepted>;
   benchmarkEngine(engineId: string): Promise<JobAccepted>;
   removeEngine(engineId: string): Promise<void>;
   verifyEngine(engineId: string, deep?: boolean): Promise<{ ok: boolean; problems: string[] }>;
