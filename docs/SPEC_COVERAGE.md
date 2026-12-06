@@ -17,7 +17,7 @@ implemented and the gap is stated. **Deferred** means deferred by the spec itsel
 | 4 | User flows (all three) | Done (verified) | Landing → Local / No Local / Self-Hosted; Connect screen; Engines page install, licence and benchmark flow |
 | 5 | Component architecture, one worker per device | Done (verified) | docs/ARCHITECTURE.md; worker crash test |
 | 6 | Procedural (baseline) | Done (verified) | 28/28 benchmark outputs; native ≡ browser (58/58 bit-identical) |
-| 6 | LiliPixel 190M | Done (verified, MPS) | Verified 12.0 s/image; vendored, audited code (D1) |
+| 6 | LiliPixel 190M | Done (verified, MPS + CUDA) | Verified 12.0 s/image (M4 Pro), 5.2 s/image (Tesla T4); vendored, audited code (D1) |
 | 6 | SD 1.5 | Done (verified, MPS) | Verified 15.3 s/image; weak artistic adherence for single objects |
 | 6 | SDXL + Pixel Art XL | Done (verified, MPS) | qualified **Slow** (69 s/image) on M4 Pro |
 | 6 | FLUX.2 klein 4B + LoRA | Done (verified, MPS) | Verified 9.1 s/image; multi-reference editing test passes |

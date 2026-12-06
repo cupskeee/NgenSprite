@@ -68,6 +68,27 @@ limit, binary alpha, PNG round trip, no exact up-scale grids. That does not impl
 - Procedural: "snowy" is not recognised as the snow biome keyword (only "snow" is); queued as a
   generator fix (it needs the TS port and golden fixtures regenerated together).
 
+## 2026-12-06 — Kaggle, NVIDIA Tesla T4 (16 GB), Linux x86_64, Python 3.13, PyTorch 2.11 + CUDA 13
+
+Run with the [Kaggle notebook](../benchmarks/notebooks/kaggle_benchmark.ipynb) from the published
+v0.1.0 wheel; LiliPixel only (one engine per session). Raw data:
+[`docs/benchmarks/2026-12-06-kaggle-t4/`](benchmarks/2026-12-06-kaggle-t4/).
+
+| Engine | Device / variant | Status | s/image (qualification) | Median s/image (suite) | Peak memory | Technical pass |
+|---|---|---|---|---|---|---|
+| lilipixel-v1 | cuda:0 / fp16 | **Verified** | 5.2 | 3.1 | 1.3 GB | 18/18 |
+
+- **First NVIDIA run.** The T4 is about 2.3× faster than the M4 Pro (MPS) in qualification (5.2 vs 12.0
+  s/image) and about 3.6× faster on the standard suite median (3.1 vs 11.3).
+- **Cross-device reproducibility confirmed:** for the same seeds, the T4 outputs are the same images as
+  the M4 Pro run, because initial noise is drawn on the CPU.
+- Both T4s were detected (`cuda:0`, `cuda:1`); one inference worker ran on `cuda:0`, as designed.
+- The 64 px transparent "knight" case was **rejected** by the selector rule added after the M4 Pro run
+  (LiliPixel's 64 px mode renders opaque scenes), so 18 outputs instead of 20.
+- PyTorch reports `bf16` on the T4 through emulation (no native bf16 on Turing). FLUX.2 klein's bf16-only
+  variants would therefore probably be accepted as compatible but run slowly; that is unmeasured.
+- Visual review (AI reviewer): 18/18 usable, identical to the M4 Pro outputs for these prompts.
+
 ### Browser runtime (No Local Engine), 2026-12-06, same machine, headless Chromium 158
 
 | Measurement | Result |

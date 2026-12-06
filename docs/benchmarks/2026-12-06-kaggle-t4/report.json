@@ -1,0 +1,446 @@
+{
+  "created_at": "20261206T062834Z",
+  "app_version": "0.1.0",
+  "pipeline_version": "1.0.0",
+  "machine": {
+    "os": {
+      "system": "Linux",
+      "release": "6.18.55+",
+      "version": "#1 SMP Thu Oct 22 16:37:21 UTC 2026",
+      "machine": "x86_64"
+    },
+    "cpu": "Intel(R) Xeon(R) CPU @ 2.00GHz",
+    "memory_bytes": 33658159104,
+    "devices": [
+      {
+        "id": "cuda:0",
+        "name": "Tesla T4",
+        "memory_total_bytes": 15636037632,
+        "precisions": [
+          "fp32",
+          "fp16",
+          "bf16"
+        ]
+      },
+      {
+        "id": "cuda:1",
+        "name": "Tesla T4",
+        "memory_total_bytes": 15636037632,
+        "precisions": [
+          "fp32",
+          "fp16",
+          "bf16"
+        ]
+      },
+      {
+        "id": "cpu",
+        "name": "CPU",
+        "memory_total_bytes": 33658159104,
+        "precisions": [
+          "fp32",
+          "bf16"
+        ]
+      }
+    ],
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130"
+  },
+  "seeds_per_case": 2,
+  "engines": {
+    "lilipixel-v1": {
+      "summary": {
+        "cases": 10,
+        "outputs": 18,
+        "technical_pass_rate": 1.0,
+        "median_seconds_per_image": 3.109,
+        "peak_memory_bytes": 1268297728,
+        "failures": [
+          {
+            "category": "characters",
+            "prompt": "knight with a sword",
+            "asset_type": "character",
+            "width": 64,
+            "height": 64,
+            "max_colors": 24,
+            "status": "rejected",
+            "error": "unsupported: lilipixel-v1 transparent sprites only up to 32px (64px mode renders opaque scenes) (alternatives: procedural)"
+          }
+        ]
+      },
+      "rows": [
+        {
+          "category": "icons",
+          "prompt": "red health potion",
+          "asset_type": "item",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 2.031,
+          "device": "cuda:0",
+          "error": null,
+          "inference_seconds": 1.708,
+          "peak_memory_bytes": 1150578688,
+          "assets": [
+            {
+              "asset_id": "01a24a0a439a2ca0dae8dd83",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a24a0a43aec296f39d8714",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "blue sapphire gem",
+          "asset_type": "icon",
+          "width": 16,
+          "height": 16,
+          "max_colors": 8,
+          "status": "succeeded",
+          "wall_seconds": 1.926,
+          "device": "cuda:0",
+          "error": null,
+          "inference_seconds": 1.715,
+          "peak_memory_bytes": 1150578688,
+          "assets": [
+            {
+              "asset_id": "01a24a0a4ba547e22b7715f0",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a24a0a4bc099d7c5aa24fa",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "gold coin",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 6.461,
+          "device": "cuda:0",
+          "error": null,
+          "inference_seconds": 6.11,
+          "peak_memory_bytes": 1268297728,
+          "assets": [
+            {
+              "asset_id": "01a24a0a646d2db0cf113d14",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a24a0a648ab5b2f9a9db5d",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "icons",
+          "prompt": "iron sword",
+          "asset_type": "item",
+          "width": 32,
+          "height": 32,
+          "max_colors": 12,
+          "status": "succeeded",
+          "wall_seconds": 6.461,
+          "device": "cuda:0",
+          "error": null,
+          "inference_seconds": 6.181,
+          "peak_memory_bytes": 1266593792,
+          "assets": [
+            {
+              "asset_id": "01a24a0a7df251f5a152be26",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a24a0a7e160418052845ce",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 12.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "green slime monster",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 6.458,
+          "device": "cuda:0",
+          "error": null,
+          "inference_seconds": 6.218,
+          "peak_memory_bytes": 1266593792,
+          "assets": [
+            {
+              "asset_id": "01a24a0a9769f7eb9e0ca1d0",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a24a0a97e6d26c7bc0767b",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "wizard in a purple robe",
+          "asset_type": "character",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 6.462,
+          "device": "cuda:0",
+          "error": null,
+          "inference_seconds": 6.303,
+          "peak_memory_bytes": 1266593792,
+          "assets": [
+            {
+              "asset_id": "01a24a0ab1022d33dae942c4",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a24a0ab12207245cccf058",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "characters",
+          "prompt": "knight with a sword",
+          "asset_type": "character",
+          "width": 64,
+          "height": 64,
+          "max_colors": 24,
+          "status": "rejected",
+          "error": "unsupported: lilipixel-v1 transparent sprites only up to 32px (64px mode renders opaque scenes) (alternatives: procedural)"
+        },
+        {
+          "category": "characters",
+          "prompt": "purple bat",
+          "asset_type": "sprite",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 6.857,
+          "device": "cuda:0",
+          "error": null,
+          "inference_seconds": 6.407,
+          "peak_memory_bytes": 1266593792,
+          "assets": [
+            {
+              "asset_id": "01a24a0acaa73d1bd957d23d",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 15.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a24a0acad1e4a2f62f9c5d",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "wooden treasure chest",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 6.87,
+          "device": "cuda:0",
+          "error": null,
+          "inference_seconds": 6.515,
+          "peak_memory_bytes": 1266593792,
+          "assets": [
+            {
+              "asset_id": "01a24a0ae5fade989b57bde0",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a24a0ae622e5b984ab45be",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        },
+        {
+          "category": "objects",
+          "prompt": "steel shield",
+          "asset_type": "object",
+          "width": 32,
+          "height": 32,
+          "max_colors": 16,
+          "status": "succeeded",
+          "wall_seconds": 6.862,
+          "device": "cuda:0",
+          "error": null,
+          "inference_seconds": 6.673,
+          "peak_memory_bytes": 1266593792,
+          "assets": [
+            {
+              "asset_id": "01a24a0b016a4e430ef424ce",
+              "seed": 7,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            },
+            {
+              "asset_id": "01a24a0b018e60f79ec51134",
+              "seed": 8,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0,
+              "warnings": [],
+              "artistic_acceptance": null
+            }
+          ]
+        }
+      ],
+      "qualification": {
+        "engine_id": "lilipixel-v1",
+        "engine_version": "1.0.0",
+        "variant": "fp16",
+        "device": "cuda:0",
+        "status": "verified",
+        "measured_at": "2026-12-06T06:28:33.324445Z",
+        "seconds_per_image": 5.217,
+        "load_seconds": 7.768103314999962,
+        "peak_memory_bytes": 1180428800,
+        "technical_pass_rate": 1.0,
+        "error": null,
+        "benchmark": {
+          "cases": [
+            {
+              "prompt": "red health potion",
+              "asset_type": "item",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 6.054,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0
+            },
+            {
+              "prompt": "green slime monster",
+              "asset_type": "sprite",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 3.12,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0
+            },
+            {
+              "prompt": "knight with a sword",
+              "asset_type": "character",
+              "size": [
+                64,
+                64
+              ],
+              "seconds": 5.217,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0
+            }
+          ],
+          "errors": [],
+          "suite": "quick",
+          "app_version": "0.1.0"
+        }
+      }
+    }
+  }
+}

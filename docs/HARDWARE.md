@@ -25,10 +25,10 @@ Profiles and Auto-mode routing use only those measurements.
 | Apple MPS (Metal) | PyTorch MPS | Measured on Apple M4 Pro, 48 GiB unified memory (macOS 27.2): procedural, LiliPixel, SD 1.5 and FLUX.2 klein **Verified**; SDXL **Slow** (69 s/image) — see BENCHMARKS.md |
 | CPU (arm64 macOS) | PyTorch CPU | Probe and procedural verified. LiliPixel fp32 measured at the same per-step speed as MPS in a profiling run. bf16 on CPU is ~13× slower, so the variant order avoids it |
 | CPU (Linux arm64, Docker) | PyTorch CPU wheels | Container built and run: probe, API, auth, procedural generation, studio. AI engines not benchmarked in the container |
-| NVIDIA CUDA | PyTorch CUDA, fp16/bf16, optional model CPU offload | **Untested here** (no NVIDIA GPU available). Code paths: allocator peak stats, `enable_model_cpu_offload` variants |
+| NVIDIA CUDA | PyTorch CUDA, fp16/bf16, optional model CPU offload | **Measured on Tesla T4** (Kaggle, Linux x86_64, CUDA 13): LiliPixel **Verified**, 5.2 s/image, 1.3 GB peak. SD 1.5, SDXL and FLUX.2 not yet run on CUDA. T4 bf16 is emulated |
 | AMD ROCm | PyTorch HIP build (reported as `rocm`) | **Untested here** |
 | Intel XPU | PyTorch XPU | **Untested here** |
-| Windows | install.ps1, CUDA or CPU wheels | **Untested here**. CI config includes Windows for the Python test suite |
+| Windows | install.ps1, CUDA or CPU wheels | Python test suite passes in Windows CI (CPU). GPU inference on Windows not measured |
 | Browser WASM (multithreaded) | onnxruntime-web | Measured in headless Chromium 158 on M4 Pro: LiliPixel ONNX **Slow** (~75 s/image at 16 px). WebGPU path ran but was much slower in headless mode; other browsers and GPUs not measured |
 
 "Untested here" means the code supports the backend, but this release includes no measured results

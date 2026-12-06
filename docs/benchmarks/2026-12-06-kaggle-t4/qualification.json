@@ -1,0 +1,1011 @@
+{
+  "engines": [
+    {
+      "id": "procedural",
+      "name": "Procedural generators",
+      "version": "1.0.0",
+      "role": "Geometric assets, textures, tiles, tilesets, environments, simple animation",
+      "qualification_class": "baseline",
+      "status": "active",
+      "installed": true,
+      "download_size": 0,
+      "profiles": [
+        "low",
+        "medium",
+        "high",
+        "extra-high",
+        "max"
+      ],
+      "asset_types": [
+        "sprite",
+        "character",
+        "object",
+        "item",
+        "icon",
+        "tile",
+        "tileset",
+        "environment",
+        "animation"
+      ],
+      "resolutions": {
+        "native": true,
+        "min": 8,
+        "max": 512,
+        "sizes": []
+      },
+      "features": {
+        "txt2img": true,
+        "reference": false,
+        "img2img": false,
+        "transparency": "native",
+        "seamless": "native",
+        "negative_prompt": false,
+        "steps": false,
+        "guidance": false,
+        "precision": false,
+        "lora": false,
+        "deterministic": true
+      },
+      "defaults": {},
+      "variants": [
+        {
+          "id": "cpu",
+          "precision": "n/a",
+          "backends": [
+            "cpu"
+          ],
+          "est_memory_mb": 64,
+          "offload": false
+        }
+      ],
+      "licenses": [
+        {
+          "component": "NgenSprite procedural generators",
+          "license": "Apache-2.0",
+          "open_source": true,
+          "url": "LICENSE",
+          "restrictions": null
+        }
+      ],
+      "known_limitations": [
+        "Keyword-driven templates: prompt adherence is limited to recognised subjects, materials and colours.",
+        "Deterministic per seed; identical output in the native and browser runtimes."
+      ],
+      "compatibility": {
+        "engine_id": "procedural",
+        "variant": "cpu",
+        "device": "cpu",
+        "compatible": true,
+        "reasons": [],
+        "warnings": [],
+        "required_memory_mb": 0,
+        "available_memory_mb": null,
+        "download_bytes": 0,
+        "free_storage_bytes": null
+      },
+      "qualification": {
+        "engine_id": "procedural",
+        "engine_version": "1.0.0",
+        "variant": "cpu",
+        "device": "cpu",
+        "status": "verified",
+        "measured_at": "2026-12-06T06:27:21.993512Z",
+        "seconds_per_image": 0.012,
+        "load_seconds": 0.0,
+        "peak_memory_bytes": null,
+        "technical_pass_rate": 1.0,
+        "error": null,
+        "benchmark": {
+          "cases": [
+            {
+              "prompt": "red health potion",
+              "asset_type": "item",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 0.013,
+              "compliant": true,
+              "repaired": false,
+              "colors": 9.0
+            },
+            {
+              "prompt": "green slime monster",
+              "asset_type": "sprite",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 0.013,
+              "compliant": true,
+              "repaired": false,
+              "colors": 8.0
+            },
+            {
+              "prompt": "knight with a sword",
+              "asset_type": "character",
+              "size": [
+                64,
+                64
+              ],
+              "seconds": 0.011,
+              "compliant": true,
+              "repaired": false,
+              "colors": 10.0
+            },
+            {
+              "prompt": "grass",
+              "asset_type": "tile",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 0.009,
+              "compliant": true,
+              "repaired": false,
+              "colors": 4.0
+            }
+          ],
+          "errors": [],
+          "suite": "quick",
+          "app_version": "0.1.0"
+        }
+      }
+    },
+    {
+      "id": "lilipixel-v1",
+      "name": "LiliPixel V1 190M",
+      "version": "1.0.0",
+      "role": "Native-resolution sprites and icons (16, 32, 64 px)",
+      "qualification_class": "benchmark",
+      "status": "active",
+      "installed": true,
+      "download_size": 1466771142,
+      "profiles": [
+        "low",
+        "medium",
+        "high",
+        "extra-high",
+        "max"
+      ],
+      "asset_types": [
+        "sprite",
+        "character",
+        "object",
+        "item",
+        "icon",
+        "environment"
+      ],
+      "resolutions": {
+        "native": true,
+        "min": 16,
+        "max": 64,
+        "sizes": [
+          16,
+          32,
+          64
+        ]
+      },
+      "features": {
+        "txt2img": true,
+        "reference": false,
+        "img2img": false,
+        "transparency": "native-16-32",
+        "seamless": "post",
+        "negative_prompt": false,
+        "steps": true,
+        "guidance": true,
+        "precision": true,
+        "lora": false,
+        "deterministic": true
+      },
+      "defaults": {
+        "steps": 30,
+        "steps_64": 50,
+        "guidance": 3.0
+      },
+      "variants": [
+        {
+          "id": "fp16",
+          "precision": "fp16",
+          "backends": [
+            "cuda",
+            "mps",
+            "xpu"
+          ],
+          "est_memory_mb": 2500,
+          "offload": false
+        },
+        {
+          "id": "bf16",
+          "precision": "bf16",
+          "backends": [
+            "cuda",
+            "xpu"
+          ],
+          "est_memory_mb": 2500,
+          "offload": false
+        },
+        {
+          "id": "fp32",
+          "precision": "fp32",
+          "backends": [
+            "cuda",
+            "mps",
+            "xpu",
+            "cpu"
+          ],
+          "est_memory_mb": 3500,
+          "offload": false
+        }
+      ],
+      "licenses": [
+        {
+          "component": "LiliPixel-V1-190M weights",
+          "license": "OpenMDW-1.1",
+          "open_source": true,
+          "url": "https://huggingface.co/Pinkstack/LiliPixel-V1-190M",
+          "restrictions": null
+        },
+        {
+          "component": "voyage-4-nano text encoder",
+          "license": "Apache-2.0",
+          "open_source": true,
+          "url": "https://huggingface.co/MongoDB/voyage-4-nano",
+          "restrictions": null
+        },
+        {
+          "component": "LiliPixel DiT + bidirectional Qwen3 encoder code (vendored, audited)",
+          "license": "OpenMDW-1.1 / Apache-2.0",
+          "open_source": true,
+          "url": "src/ngensprite/engines/lilipixel",
+          "restrictions": null
+        }
+      ],
+      "known_limitations": [
+        "Square outputs only at 16, 32 or 64 px; other sizes are generated at the nearest native size and resampled.",
+        "Transparency only at 16 and 32 px; 64 px outputs are opaque scenes.",
+        "Small model: simple subjects work best; generate several variants and pick."
+      ],
+      "compatibility": {
+        "engine_id": "lilipixel-v1",
+        "variant": "fp16",
+        "device": "cuda:0",
+        "compatible": true,
+        "reasons": [],
+        "warnings": [],
+        "required_memory_mb": 2500,
+        "available_memory_mb": 13718,
+        "download_bytes": 0,
+        "free_storage_bytes": 2696549015552
+      },
+      "qualification": {
+        "engine_id": "lilipixel-v1",
+        "engine_version": "1.0.0",
+        "variant": "fp16",
+        "device": "cuda:0",
+        "status": "verified",
+        "measured_at": "2026-12-06T06:28:33.324445Z",
+        "seconds_per_image": 5.217,
+        "load_seconds": 7.768103314999962,
+        "peak_memory_bytes": 1180428800,
+        "technical_pass_rate": 1.0,
+        "error": null,
+        "benchmark": {
+          "cases": [
+            {
+              "prompt": "red health potion",
+              "asset_type": "item",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 6.054,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0
+            },
+            {
+              "prompt": "green slime monster",
+              "asset_type": "sprite",
+              "size": [
+                32,
+                32
+              ],
+              "seconds": 3.12,
+              "compliant": true,
+              "repaired": false,
+              "colors": 16.0
+            },
+            {
+              "prompt": "knight with a sword",
+              "asset_type": "character",
+              "size": [
+                64,
+                64
+              ],
+              "seconds": 5.217,
+              "compliant": true,
+              "repaired": false,
+              "colors": 24.0
+            }
+          ],
+          "errors": [],
+          "suite": "quick",
+          "app_version": "0.1.0"
+        }
+      }
+    },
+    {
+      "id": "sd15-pixel",
+      "name": "Stable Diffusion 1.5 + PixelArtRedmond LoRA",
+      "version": "1.0.0",
+      "role": "Lightweight general-purpose generation",
+      "qualification_class": "benchmark",
+      "status": "active",
+      "installed": false,
+      "download_size": 2161414599,
+      "profiles": [
+        "medium",
+        "high",
+        "extra-high",
+        "max"
+      ],
+      "asset_types": [
+        "sprite",
+        "character",
+        "object",
+        "item",
+        "icon",
+        "tile",
+        "environment"
+      ],
+      "resolutions": {
+        "native": false,
+        "min": 8,
+        "max": 256,
+        "sizes": [],
+        "working": 512
+      },
+      "features": {
+        "txt2img": true,
+        "reference": true,
+        "img2img": true,
+        "transparency": "post",
+        "seamless": "native-circular",
+        "negative_prompt": true,
+        "steps": true,
+        "guidance": true,
+        "precision": true,
+        "lora": true,
+        "deterministic": true
+      },
+      "defaults": {
+        "steps": 25,
+        "guidance": 7.0,
+        "lora_scale": 1.0,
+        "trigger": "pixel art, PixArFK",
+        "negative_prompt": "blurry, photo, realistic, 3d render, gradient, noise, text, watermark"
+      },
+      "variants": [
+        {
+          "id": "fp16",
+          "precision": "fp16",
+          "backends": [
+            "cuda",
+            "mps",
+            "xpu"
+          ],
+          "est_memory_mb": 3500,
+          "offload": false
+        },
+        {
+          "id": "fp32",
+          "precision": "fp32",
+          "backends": [
+            "cuda",
+            "mps",
+            "xpu",
+            "cpu"
+          ],
+          "est_memory_mb": 5500,
+          "offload": false
+        }
+      ],
+      "licenses": [
+        {
+          "component": "Stable Diffusion v1.5 weights",
+          "license": "CreativeML OpenRAIL-M",
+          "open_source": false,
+          "url": "https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5",
+          "restrictions": "Open-access with use-based restrictions (RAIL); not OSI open source."
+        },
+        {
+          "component": "PixelArtRedmond 1.5 LoRA",
+          "license": "Bespoke (Civitai-style: commercial rent allowed, derivatives allowed, no relicensing)",
+          "open_source": false,
+          "url": "https://huggingface.co/artificialguybr/pixelartredmond-1-5v-pixel-art-loras-for-sd-1-5",
+          "restrictions": null
+        }
+      ],
+      "known_limitations": [
+        "Safety checker weights are not downloaded; the engine runs without the SD safety checker.",
+        "Generates at 512 px and reconstructs the pixel grid; fine detail below the grid is lost."
+      ],
+      "compatibility": {
+        "engine_id": "sd15-pixel",
+        "variant": "fp16",
+        "device": "cuda:0",
+        "compatible": true,
+        "reasons": [],
+        "warnings": [],
+        "required_memory_mb": 3500,
+        "available_memory_mb": 13718,
+        "download_bytes": 2161414599,
+        "free_storage_bytes": 2696549015552
+      },
+      "qualification": null
+    },
+    {
+      "id": "sdxl-pixel",
+      "name": "SDXL 1.0 + Pixel Art XL LoRA",
+      "version": "1.0.0",
+      "role": "Detailed sprites, objects, environments",
+      "qualification_class": "benchmark",
+      "status": "active",
+      "installed": false,
+      "download_size": 7279040503,
+      "profiles": [
+        "high",
+        "extra-high",
+        "max"
+      ],
+      "asset_types": [
+        "sprite",
+        "character",
+        "object",
+        "item",
+        "icon",
+        "tile",
+        "environment"
+      ],
+      "resolutions": {
+        "native": false,
+        "min": 8,
+        "max": 256,
+        "sizes": [],
+        "working": 1024
+      },
+      "features": {
+        "txt2img": true,
+        "reference": true,
+        "img2img": true,
+        "transparency": "post",
+        "seamless": "native-circular",
+        "negative_prompt": true,
+        "steps": true,
+        "guidance": true,
+        "precision": true,
+        "lora": true,
+        "deterministic": true
+      },
+      "defaults": {
+        "steps": 25,
+        "guidance": 6.0,
+        "lora_scale": 1.2,
+        "trigger": "pixel art",
+        "negative_prompt": "3d render, realistic, blurry, photo, gradient, text, watermark"
+      },
+      "variants": [
+        {
+          "id": "fp16",
+          "precision": "fp16",
+          "backends": [
+            "cuda",
+            "mps",
+            "xpu"
+          ],
+          "est_memory_mb": 10000,
+          "offload": false
+        },
+        {
+          "id": "fp16-offload",
+          "precision": "fp16",
+          "backends": [
+            "cuda"
+          ],
+          "est_memory_mb": 6000,
+          "offload": true
+        },
+        {
+          "id": "fp32",
+          "precision": "fp32",
+          "backends": [
+            "cpu",
+            "mps"
+          ],
+          "est_memory_mb": 16000,
+          "offload": false
+        }
+      ],
+      "licenses": [
+        {
+          "component": "SDXL 1.0 base weights",
+          "license": "CreativeML OpenRAIL++-M",
+          "open_source": false,
+          "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+          "restrictions": "Open-access with use-based restrictions (RAIL)."
+        },
+        {
+          "component": "SDXL VAE fp16 fix",
+          "license": "MIT",
+          "open_source": true,
+          "url": "https://huggingface.co/madebyollin/sdxl-vae-fp16-fix",
+          "restrictions": null
+        },
+        {
+          "component": "Pixel Art XL LoRA",
+          "license": "CreativeML OpenRAIL-M",
+          "open_source": false,
+          "url": "https://huggingface.co/nerijs/pixel-art-xl",
+          "restrictions": null
+        }
+      ],
+      "known_limitations": [
+        "Generates at 1024 px (8x the logical grid recommended by the LoRA author) and reconstructs the pixel grid.",
+        "Large download and memory footprint."
+      ],
+      "compatibility": {
+        "engine_id": "sdxl-pixel",
+        "variant": "fp16",
+        "device": "cuda:0",
+        "compatible": true,
+        "reasons": [],
+        "warnings": [],
+        "required_memory_mb": 10000,
+        "available_memory_mb": 13718,
+        "download_bytes": 7279040503,
+        "free_storage_bytes": 2696549015552
+      },
+      "qualification": null
+    },
+    {
+      "id": "flux2-klein-4b-pixel",
+      "name": "FLUX.2 [klein] 4B + Pixel Art LoRA",
+      "version": "1.0.0",
+      "role": "Advanced generation and reference editing",
+      "qualification_class": "benchmark",
+      "status": "active",
+      "installed": false,
+      "download_size": 16349788776,
+      "profiles": [
+        "extra-high",
+        "max"
+      ],
+      "asset_types": [
+        "sprite",
+        "character",
+        "object",
+        "item",
+        "icon",
+        "tile",
+        "environment"
+      ],
+      "resolutions": {
+        "native": false,
+        "min": 8,
+        "max": 256,
+        "sizes": [],
+        "working": 512
+      },
+      "features": {
+        "txt2img": true,
+        "reference": true,
+        "img2img": true,
+        "transparency": "post",
+        "seamless": "post",
+        "negative_prompt": false,
+        "steps": true,
+        "guidance": true,
+        "precision": true,
+        "lora": true,
+        "deterministic": true
+      },
+      "defaults": {
+        "steps": 4,
+        "guidance": 1.0,
+        "lora_scale": 1.0,
+        "trigger": "PXART4. A pixel art of"
+      },
+      "variants": [
+        {
+          "id": "bf16",
+          "precision": "bf16",
+          "backends": [
+            "cuda",
+            "mps",
+            "xpu",
+            "cpu"
+          ],
+          "est_memory_mb": 18000,
+          "offload": false
+        },
+        {
+          "id": "bf16-offload",
+          "precision": "bf16",
+          "backends": [
+            "cuda"
+          ],
+          "est_memory_mb": 9000,
+          "offload": true
+        }
+      ],
+      "licenses": [
+        {
+          "component": "FLUX.2 [klein] 4B weights",
+          "license": "Apache-2.0",
+          "open_source": true,
+          "url": "https://huggingface.co/black-forest-labs/FLUX.2-klein-4B",
+          "restrictions": null
+        },
+        {
+          "component": "Pixel Art LoRA for FLUX.2-klein-4B",
+          "license": "Apache-2.0",
+          "open_source": true,
+          "url": "https://huggingface.co/adirik/pixel-art-lora-flux.2-klein-4B",
+          "restrictions": null
+        }
+      ],
+      "known_limitations": [
+        "The LoRA was trained on the undistilled klein-base-4B; it is applied to the distilled 4-step model.",
+        "Qwen3-4B text encoder adds ~8 GB of weights."
+      ],
+      "compatibility": {
+        "engine_id": "flux2-klein-4b-pixel",
+        "variant": "bf16-offload",
+        "device": "cuda:0",
+        "compatible": true,
+        "reasons": [],
+        "warnings": [],
+        "required_memory_mb": 9000,
+        "available_memory_mb": 13718,
+        "download_bytes": 16349788776,
+        "free_storage_bytes": 2696549015552
+      },
+      "qualification": null
+    },
+    {
+      "id": "z-image-turbo-pixel",
+      "name": "Z-Image Turbo + Pixel Art Style LoRA",
+      "version": "1.0.0",
+      "role": "Alternative high-quality diffusion",
+      "qualification_class": "experimental",
+      "status": "active",
+      "installed": false,
+      "download_size": 33018434685,
+      "profiles": [
+        "max"
+      ],
+      "asset_types": [
+        "sprite",
+        "character",
+        "object",
+        "item",
+        "icon",
+        "environment"
+      ],
+      "resolutions": {
+        "native": false,
+        "min": 8,
+        "max": 256,
+        "sizes": [],
+        "working": 1024
+      },
+      "features": {
+        "txt2img": true,
+        "reference": false,
+        "img2img": true,
+        "transparency": "post",
+        "seamless": "post",
+        "negative_prompt": false,
+        "steps": true,
+        "guidance": true,
+        "precision": true,
+        "lora": true,
+        "deterministic": true
+      },
+      "defaults": {
+        "steps": 8,
+        "guidance": 0.0,
+        "lora_scale": 1.0,
+        "trigger": "Pixel art style."
+      },
+      "variants": [
+        {
+          "id": "bf16",
+          "precision": "bf16",
+          "backends": [
+            "cuda",
+            "mps"
+          ],
+          "est_memory_mb": 34000,
+          "offload": false
+        }
+      ],
+      "licenses": [
+        {
+          "component": "Z-Image Turbo weights",
+          "license": "Apache-2.0",
+          "open_source": true,
+          "url": "https://huggingface.co/Tongyi-MAI/Z-Image-Turbo",
+          "restrictions": null
+        },
+        {
+          "component": "Pixel art style LoRA (Z-Image Turbo)",
+          "license": "Apache-2.0",
+          "open_source": true,
+          "url": "https://huggingface.co/tarn59/pixel_art_style_lora_z_image_turbo",
+          "restrictions": null
+        }
+      ],
+      "known_limitations": [
+        "Experimental: ~33 GB download, not benchmarked by the maintainers yet.",
+        "Transformer is stored in bf16 at ~25 GB; requires a high-memory GPU or unified memory machine."
+      ],
+      "compatibility": {
+        "engine_id": "z-image-turbo-pixel",
+        "variant": "bf16",
+        "device": "cuda:0",
+        "compatible": false,
+        "reasons": [
+          "needs ~34000 MB on cuda:0, 13718 MB usable"
+        ],
+        "warnings": [],
+        "required_memory_mb": 34000,
+        "available_memory_mb": 13718,
+        "download_bytes": 33018434685,
+        "free_storage_bytes": 2696549015552
+      },
+      "qualification": null
+    },
+    {
+      "id": "blender-animation",
+      "name": "Blender / video-model directional sprites",
+      "version": "0.0.0",
+      "role": "Directional sprites and animation from 3D or video models",
+      "qualification_class": "deferred",
+      "status": "deferred",
+      "installed": true,
+      "download_size": 0,
+      "profiles": [],
+      "asset_types": [
+        "animation"
+      ],
+      "resolutions": {
+        "native": false,
+        "min": 0,
+        "max": 0,
+        "sizes": []
+      },
+      "features": {},
+      "defaults": {},
+      "variants": [],
+      "licenses": [],
+      "known_limitations": [
+        "Deferred by the specification (\u00a76). Procedural animation strips are available through the procedural engine."
+      ],
+      "compatibility": {
+        "engine_id": "blender-animation",
+        "variant": null,
+        "device": null,
+        "compatible": false,
+        "reasons": [
+          "engine is deferred and not implemented"
+        ],
+        "warnings": [],
+        "required_memory_mb": 0,
+        "available_memory_mb": null,
+        "download_bytes": 0,
+        "free_storage_bytes": null
+      },
+      "qualification": null
+    }
+  ],
+  "profiles": [
+    {
+      "profile": "low",
+      "state": "recommended",
+      "engines": [
+        {
+          "engine_id": "lilipixel-v1",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 5.217,
+          "variant": "fp16",
+          "device": "cuda:0"
+        },
+        {
+          "engine_id": "procedural",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 0.012,
+          "variant": "cpu",
+          "device": "cpu"
+        }
+      ],
+      "default": true
+    },
+    {
+      "profile": "medium",
+      "state": "unverified",
+      "engines": [
+        {
+          "engine_id": "lilipixel-v1",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 5.217,
+          "variant": "fp16",
+          "device": "cuda:0"
+        },
+        {
+          "engine_id": "procedural",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 0.012,
+          "variant": "cpu",
+          "device": "cpu"
+        },
+        {
+          "engine_id": "sd15-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        }
+      ],
+      "default": false
+    },
+    {
+      "profile": "high",
+      "state": "unverified",
+      "engines": [
+        {
+          "engine_id": "lilipixel-v1",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 5.217,
+          "variant": "fp16",
+          "device": "cuda:0"
+        },
+        {
+          "engine_id": "procedural",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 0.012,
+          "variant": "cpu",
+          "device": "cpu"
+        },
+        {
+          "engine_id": "sd15-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        },
+        {
+          "engine_id": "sdxl-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        }
+      ],
+      "default": false
+    },
+    {
+      "profile": "extra-high",
+      "state": "unverified",
+      "engines": [
+        {
+          "engine_id": "flux2-klein-4b-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        },
+        {
+          "engine_id": "lilipixel-v1",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 5.217,
+          "variant": "fp16",
+          "device": "cuda:0"
+        },
+        {
+          "engine_id": "procedural",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 0.012,
+          "variant": "cpu",
+          "device": "cpu"
+        },
+        {
+          "engine_id": "sd15-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        },
+        {
+          "engine_id": "sdxl-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        }
+      ],
+      "default": false
+    },
+    {
+      "profile": "max",
+      "state": "unverified",
+      "engines": [
+        {
+          "engine_id": "flux2-klein-4b-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        },
+        {
+          "engine_id": "lilipixel-v1",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 5.217,
+          "variant": "fp16",
+          "device": "cuda:0"
+        },
+        {
+          "engine_id": "procedural",
+          "installed": true,
+          "status": "verified",
+          "seconds_per_image": 0.012,
+          "variant": "cpu",
+          "device": "cpu"
+        },
+        {
+          "engine_id": "sd15-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        },
+        {
+          "engine_id": "sdxl-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        },
+        {
+          "engine_id": "z-image-turbo-pixel",
+          "installed": false,
+          "status": "untested",
+          "seconds_per_image": null,
+          "variant": null,
+          "device": null
+        }
+      ],
+      "default": false
+    }
+  ]
+}

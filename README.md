@@ -110,12 +110,12 @@ See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) for TLS, remote access and GPU 
 
 ## Engines
 
-Measured on an Apple M4 Pro (48 GB, MPS). Your machine measures its own; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
+Measured on an Apple M4 Pro (48 GB, MPS), plus LiliPixel on an NVIDIA Tesla T4 (free Kaggle GPU). Your machine measures its own; see [docs/BENCHMARKS.md](docs/BENCHMARKS.md).
 
 | Engine | Best at | Status here | Speed | Peak memory | Download |
 |---|---|---|---|---|---|
 | **Procedural** | icons, tiles, tilesets, backgrounds, animation strips | Verified | instant | — | built in |
-| **LiliPixel 190M** | native 16/32 px sprites and icons | Verified | 12 s/image | 2 GB | 1.5 GB |
+| **LiliPixel 190M** | native 16/32 px sprites and icons | Verified | 12 s/image (M4 Pro) · **5 s/image (T4)** | 2 GB · 1.3 GB | 1.5 GB |
 | **FLUX.2 klein 4B** + pixel LoRA | best overall, reference editing | Verified | 9 s/image | 19 GB | 16 GB |
 | **SD 1.5** + PixelArtRedmond | environments | Verified | 15 s/image | 7 GB | 2.2 GB |
 | **SDXL** + Pixel Art XL | detailed environments | Slow | 69 s/image | 17 GB | 7.3 GB |
@@ -175,8 +175,9 @@ loaded models and queue. Details are in [docs/ARCHITECTURE.md](docs/ARCHITECTURE
 
 ## Status
 
-**v0.1 pre-release.** Verified on macOS (Apple silicon, MPS), on Linux CPU in Docker, and in CI on
-Ubuntu, macOS and Windows. Not yet measured on NVIDIA, AMD or Intel GPUs. Artistic quality has been
+**v0.1 pre-release.** Verified on macOS (Apple silicon, MPS), on an NVIDIA Tesla T4 (LiliPixel, via
+Kaggle), on Linux CPU in Docker, and in CI on Ubuntu, macOS and Windows. Not yet measured on other
+NVIDIA GPUs or on AMD or Intel GPUs. Artistic quality has been
 reviewed by eye, not yet by a human study. Known issues: MCP over HTTP on Windows
 ([details](docs/MCP.md#known-issues)); use stdio there.
 

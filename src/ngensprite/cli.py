@@ -99,13 +99,21 @@ def serve(
     application = create_app(s, loopback_url=loopback)
     write_discovery(s, url)
     typer.echo(f"NgenSprite {__version__} engine")
-    typer.echo(f"  Studio:    {url}/#token={token}")
+    if sys.stdout.isatty():
+        typer.echo(f"  Studio:    {url}/#token={token}")
+    else:
+        # output goes to a file or pipe (logs get shared): never write the token there
+        typer.echo(f"  Studio:    {url}/   (sign in with the output of `ngensprite token`)")
     typer.echo(f"  API:       {url}/api/v1   (docs: {url}/api/docs)")
     typer.echo(f"  MCP HTTP:  {url}/mcp/   (Authorization: Bearer <token>; `ngensprite token`)")
     typer.echo(f"  Workspace: {s.workspace}")
     typer.echo(f"  Models:    {s.models}")
     if open_browser:
         webbrowser.open(f"{url}/#token={token}")
+    import logging
+
+    for noisy in ("httpx", "httpcore", "httpx2", "httpcore2"):  # per-request download logs
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     try:
         uvicorn.run(application, host=s.host, port=s.port, log_level="info",
                     ssl_certfile=str(s.tls_certfile) if s.tls_certfile else None,
