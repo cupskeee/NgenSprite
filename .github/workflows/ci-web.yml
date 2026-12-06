@@ -1,0 +1,57 @@
+name: ci-web
+# Studio: typecheck, unit tests (incl. procedural parity with the Python engine), build, and
+# Playwright E2E against a real engine. Runs when the studio or the engine it talks to changes.
+on:
+  push:
+    branches: [main]
+    paths: &web_paths
+      - "web/**"
+      - "src/**"
+      - "scripts/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/ci-web.yml"
+  pull_request:
+    paths: *web_paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
+      - run: cd web && npm ci --no-audit --no-fund --ignore-scripts
+      - run: cd web && npx tsc --noEmit -p . && npx vitest run
+      - run: cd web && npx vite build
+      - name: Cache Playwright browsers
+        id: pw-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('web/package-lock.json') }}
+      - name: Install Playwright Chromium
+        run: |
+          cd web
+          if [ "${{ steps.pw-cache.outputs.cache-hit }}" = "true" ]; then
+            npx playwright install-deps chromium
+          else
+            npx playwright install --with-deps chromium
+          fi
+      - run: uv sync --group dev
+      - run: cd web && npx playwright test e2e/studio.spec.ts

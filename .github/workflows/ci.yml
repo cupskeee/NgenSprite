@@ -1,27 +1,40 @@
 name: ci
-on: [push, pull_request]
+# Python engine: lint + tests on Linux, macOS and Windows.
+# Runs only when engine code, tests or dependencies change (docs-only commits skip CI).
+on:
+  push:
+    branches: [main]
+    paths: &python_paths
+      - "src/**"
+      - "tests/**"
+      - "scripts/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths: *python_paths
+  workflow_dispatch:
+
 permissions:
   contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   python:
     strategy:
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
+        with:
+          enable-cache: true
+          cache-dependency-glob: uv.lock
       - run: uv sync --group dev
       - run: uv run ruff check src tests
       - run: uv run pytest -q
-  web:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: astral-sh/setup-uv@v6
-      - run: cd web && npm ci --ignore-scripts
-      - run: cd web && npx tsc --noEmit -p . && npx vitest run
-      - run: cd web && npx vite build
-      - run: uv sync --group dev && cd web && npx playwright install --with-deps chromium && npx playwright test e2e/studio.spec.ts
