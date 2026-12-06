@@ -132,9 +132,14 @@ function configureOrt(): void {
   ortConfigured = true;
 }
 
+declare const __ORT_FLAVOR__: 'webgpu' | 'wasm' | undefined;
+/** Builds made with NGS_ORT=wasm ship only the WASM runtime (no WebGPU execution provider). */
+export const WEBGPU_BUILD = typeof __ORT_FLAVOR__ === 'undefined' || __ORT_FLAVOR__ === 'webgpu';
+
 /** Candidate backends available in this browser, best guess first. */
 export async function candidateVariants(): Promise<LiliVariant[]> {
   const out: LiliVariant[] = [];
+  if (!WEBGPU_BUILD) return ['wasm-f32'];
   const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }).gpu;
   if (gpu) {
     try {
@@ -149,6 +154,7 @@ export async function candidateVariants(): Promise<LiliVariant[]> {
 }
 
 export async function pickVariant(): Promise<LiliVariant> {
+  if (!WEBGPU_BUILD) return 'wasm-f32';
   const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<{ features: Set<string> } | null> } }).gpu;
   if (gpu) {
     try {
