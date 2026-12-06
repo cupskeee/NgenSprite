@@ -17,7 +17,10 @@ import { type Qual, Store, blankMeta } from './store';
 import { b64ToBytes, newId, nowIso } from './util';
 import type { WorkerMessage, WorkerRequest } from './worker';
 
-export const VERSION = '0.1.0';
+import pkg from '../../../package.json';
+
+/** Single source of truth: web/package.json (kept equal to pyproject.toml by the release workflow). */
+export const VERSION: string = pkg.version;
 const PROFILES = ['low', 'medium', 'high', 'extra-high', 'max'] as const;
 
 export class RuntimeError extends Error {

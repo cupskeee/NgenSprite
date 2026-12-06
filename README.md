@@ -60,7 +60,7 @@ transparency. Every output passes through a pixel pipeline and a validator befor
 **From a release** (no clone, no Node.js):
 
 ```sh
-uv tool install "ngensprite[ml] @ https://github.com/cupskeee/NgenSprite/releases/download/v0.1.0/ngensprite-0.1.0-py3-none-any.whl"
+uv tool install "ngensprite[ml] @ https://github.com/cupskeee/NgenSprite/releases/download/v0.1.1/ngensprite-0.1.1-py3-none-any.whl"
 ngensprite serve --open
 ```
 

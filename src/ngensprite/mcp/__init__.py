@@ -22,6 +22,8 @@ from mcp.server.mcpserver import Image, MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from pydantic import Field
 
+from .. import __version__
+
 INSTRUCTIONS = """NgenSprite generates and processes pixel art locally.
 Workflow: call get_capabilities once, then generate (or convert_image). Both return a job_id
 immediately; poll get_job until status is succeeded/failed (or pass wait_seconds to block briefly).
@@ -67,7 +69,7 @@ def _preview(png: bytes) -> Image:
 
 def build_mcp(factory: Callable[[], httpx.AsyncClient], name: str = "ngensprite") -> MCPServer:
     api = EngineClient(factory)
-    server: MCPServer = MCPServer(name=name, instructions=INSTRUCTIONS, version="0.1.0")
+    server: MCPServer = MCPServer(name=name, instructions=INSTRUCTIONS, version=__version__)
 
     async def job_payload(job: dict[str, Any], include_previews: bool, max_previews: int = 4) -> list[Any]:
         out: list[Any] = []

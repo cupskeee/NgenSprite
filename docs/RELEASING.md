@@ -18,12 +18,14 @@ Releases are built and published by `.github/workflows/release.yml`.
 1. Optional dry run: Actions → **release** → *Run workflow* on `main`. It runs the tests, builds
    everything, smoke-tests a clean install of the wheel and uploads the files as a workflow
    artifact. Nothing is published.
-2. Bump the version in **both** `pyproject.toml` and `src/ngensprite/__init__.py` (the workflow refuses
-   mismatches), update docs if needed, commit and push.
+2. Bump the version in `pyproject.toml`, `src/ngensprite/__init__.py` and `web/package.json`
+   (`npm version X.Y.Z --no-git-tag-version`), run `uv lock`, add a `## [X.Y.Z]` section to
+   `CHANGELOG.md` (it becomes the release notes), update the pinned install URLs in `README.md` and the
+   Kaggle notebook, then commit and push. The workflow refuses to publish when any of these disagree.
 3. Tag and push. This publishes the release:
    ```sh
-   git tag -a v0.1.0 -m "NgenSprite 0.1.0"
-   git push origin v0.1.0
+   git tag -a vX.Y.Z -m "NgenSprite X.Y.Z"
+   git push origin vX.Y.Z
    ```
 4. The workflow fails without publishing when the tag does not match the version, a test fails, or
    the wheel does not contain the studio and manifests.
