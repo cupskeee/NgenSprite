@@ -57,6 +57,9 @@ transparency. Every output passes through a pixel pipeline and a validator befor
 
 ## Quick start
 
+**Try it in your browser**, nothing to install: [ngensprite.yusuframadhan.dev](https://ngensprite.yusuframadhan.dev)
+(procedural generation, editing and in-browser LiliPixel; the AI model downloads only when you ask).
+
 **From a release** (no clone, no Node.js):
 
 ```sh
@@ -91,8 +94,8 @@ See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) for TLS, remote access and GPU 
 
 | | **Local Engine** | **No Local Engine** | **Self-Hosted** |
 |---|---|---|---|
-| Install | `ngensprite serve` | none (static website) | native or Docker on your server |
-| AI engines | LiliPixel, SD 1.5, SDXL, FLUX.2 klein (Z-Image experimental) | LiliPixel via WASM / WebGPU | same as Local Engine |
+| Install | `ngensprite serve` | none: [open it in your browser](https://ngensprite.yusuframadhan.dev) | native or Docker on your server |
+| AI engines | LiliPixel, SD 1.5, SDXL, FLUX.2 klein (Z-Image experimental) | LiliPixel via WASM (WebGPU when served by the engine) | same as Local Engine |
 | Acceleration | CUDA · MPS · ROCm · XPU · CPU | browser | your server's hardware |
 | Storage | project folders (PNG + JSON) | browser storage, with zip export | your volumes |
 | API · CLI · MCP | ✓ | — | ✓ (token + TLS) |
