@@ -189,7 +189,12 @@ export async function candidateVariants(): Promise<LiliVariant[]> {
   if (gpu) {
     try {
       const a = await gpu.requestAdapter();
-      if (a) out.push(a.features.has('shader-f16') ? 'webgpu-f16' : 'webgpu-f32');
+      // Measure both GPU precisions when f16 is available: f16 is usually faster, but the benchmark
+      // decides, and f32 is the fallback if half precision misbehaves on this adapter.
+      if (a) {
+        if (a.features.has('shader-f16')) out.push('webgpu-f16');
+        out.push('webgpu-f32');
+      }
     } catch {
       // no usable adapter
     }

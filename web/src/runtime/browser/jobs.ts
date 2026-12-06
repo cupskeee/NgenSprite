@@ -416,10 +416,14 @@ export class JobRunner {
       try {
         await this.lili.load(v);
         const task = liliTranslate(normalizeGenerate({ prompt: 'red potion', asset_type: 'item', width: 16, height: 16 }), [1]);
+        // Warm up first: the first run on WebGPU compiles its shaders, a one-off cost that made the GPU
+        // look no faster than the CPU. Then time sampling steps only (not prompt encoding).
         task.steps = 1;
-        const t0 = performance.now();
         await this.lili.generate(task, this.cancelled(job.id), () => {});
-        timings[v] = Math.round(performance.now() - t0) / 1000;
+        task.steps = 4;
+        const marks: number[] = [];
+        await this.lili.generate(task, this.cancelled(job.id), () => marks.push(performance.now()));
+        timings[v] = Math.round((marks[marks.length - 1] - marks[0]) / (marks.length - 1)) / 1000;
         if (best === null || (timings[v] as number) < (timings[best] as number)) best = v;
       } catch (e) {
         timings[v] = `failed: ${(e as Error).message.slice(0, 120)}`;
@@ -427,7 +431,7 @@ export class JobRunner {
     }
     if (!best) throw new LiliError('inference_failed', `no browser backend could run LiliPixel: ${JSON.stringify(timings)}`);
     await this.store.setKv('lili_variant', best);
-    job.fallbacks.push(`backend step timings (16px, 1 CFG step): ${Object.entries(timings).map(([k, t]) => `${k}=${t}${typeof t === 'number' ? 's' : ''}`).join(', ')}; using ${best}`);
+    job.fallbacks.push(`backend step timings (16px, per CFG step after warm-up): ${Object.entries(timings).map(([k, t]) => `${k}=${t}${typeof t === 'number' ? 's' : ''}`).join(', ')}; using ${best}`);
     return { best, timings };
   }
 
