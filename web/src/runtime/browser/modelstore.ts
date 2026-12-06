@@ -21,16 +21,41 @@ export interface Progress {
 }
 
 async function opfsAvailable(): Promise<boolean> {
+  // Unique probe name per call: the page and the jobs worker open the store concurrently, and a
+  // shared probe directory let one context delete it under the other, which then wrongly picked
+  // the Cache API backend and reported installed files as missing.
+  const probe = `.probe-${Math.random().toString(36).slice(2)}-${Date.now()}`;
+  let root: FileSystemDirectoryHandle | null = null;
   try {
     if (!navigator.storage?.getDirectory) return false;
-    const root = await navigator.storage.getDirectory();
-    const d = await root.getDirectoryHandle('.probe', { create: true });
+    root = await navigator.storage.getDirectory();
+    const d = await root.getDirectoryHandle(probe, { create: true });
     const f = await d.getFileHandle('x', { create: true });
     const w = await (f as FileSystemFileHandle & { createWritable?: () => Promise<FileSystemWritableFileStream> }).createWritable?.();
     if (!w) return false;
     await w.close();
-    await root.removeEntry('.probe', { recursive: true });
     return true;
+  } catch {
+    return false;
+  } finally {
+    await root?.removeEntry(probe, { recursive: true }).catch(() => undefined);
+  }
+}
+
+async function opfsMarkerExists(key: string): Promise<boolean> {
+  try {
+    const root = await navigator.storage.getDirectory();
+    const dir = await (await root.getDirectoryHandle('models')).getDirectoryHandle(key);
+    await dir.getFileHandle('installed.json');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function cacheMarkerExists(url: string): Promise<boolean> {
+  try {
+    return typeof caches !== 'undefined' && !!(await (await caches.open(CACHE_NAME)).match(url));
   } catch {
     return false;
   }
@@ -39,7 +64,15 @@ async function opfsAvailable(): Promise<boolean> {
 export class ModelStore {
   private constructor(readonly m: BrowserEngineManifest, readonly backend: Backend) {}
 
+  /** Use the backend an existing install lives in; probe only when nothing is installed yet. */
   static async open(m: BrowserEngineManifest): Promise<ModelStore> {
+    const key = `${m.id}-${m.version}`;
+    if (typeof navigator !== 'undefined' && 'storage' in navigator && (await opfsMarkerExists(key))) {
+      return new ModelStore(m, 'opfs');
+    }
+    if (await cacheMarkerExists(`https://ngensprite.local/models/${key}/installed.json#0`)) {
+      return new ModelStore(m, 'cache');
+    }
     return new ModelStore(m, (await opfsAvailable()) ? 'opfs' : 'cache');
   }
 

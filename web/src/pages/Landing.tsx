@@ -35,7 +35,7 @@ export function Landing({ onBrowser }: { onBrowser: () => void }) {
         </article>
         <article className="choice">
           <h2>No Local Engine</h2>
-          <p>Open the studio right here, with nothing to install. Procedural generation, pixel processing and editing run in your browser. AI inference (LiliPixel via WebGPU or WASM) downloads its model only when you ask.</p>
+          <p>Open the studio right here, with nothing to install. Procedural generation, pixel processing and editing run in your browser. AI inference (LiliPixel, running in your browser) downloads its model only when you ask.</p>
           <ul className="ticks">
             <li>Nothing to install</li>
             <li>Assets stay in browser storage; export them to keep them safe</li>

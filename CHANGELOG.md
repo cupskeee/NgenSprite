@@ -3,6 +3,21 @@
 All notable changes to NgenSprite. The format follows [Keep a Changelog](https://keepachangelog.com/),
 and versions follow [Semantic Versioning](https://semver.org/). 0.x releases are pre-releases.
 
+## [Unreleased]
+
+### Fixed
+- Browser studio: installing LiliPixel ONNX could leave the engine unusable ("tokenizer.json missing
+  (browser cache evicted?)"). The page and the jobs worker raced on a shared storage probe, so one of
+  them looked for the model in the wrong browser storage. The store now uses the backend an install
+  already lives in, and probes with a unique name only when nothing is installed.
+- Browser studio: multithreaded WASM inference for LiliPixel hung forever at 0% CPU. The bundled
+  onnxruntime glue started its worker threads from our own jobs-worker script, so they never became
+  ready. The glue is now served as its own file and onnxruntime is pointed at it.
+
+### Added
+- Hosted No Local Engine studio at https://ngensprite.yusuframadhan.dev (Cloudflare static assets,
+  WASM inference backend).
+
 ## [0.1.1] - 2026-12-06
 
 ### Fixed

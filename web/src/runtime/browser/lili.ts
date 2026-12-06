@@ -4,6 +4,7 @@
 // rectified-flow Euler sampling with classifier-free guidance.
 import * as ort from 'onnxruntime-web/webgpu';
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.wasm?url';
+import mjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.asyncify.mjs?url';
 import { Tokenizer } from '@huggingface/tokenizers';
 import { downsampleBlocks } from './pixel/grid';
 import { type Img, crop } from './pixel/image';
@@ -125,7 +126,10 @@ interface PatchIO {
 let ortConfigured = false;
 function configureOrt(): void {
   if (ortConfigured) return;
-  ort.env.wasm.wasmPaths = { wasm: wasmUrl };
+  // Serve ORT's Emscripten glue as its own file. The bundled glue spawns its pthread workers from
+  // import.meta.url, which after bundling is our jobs-worker chunk: the threads ran our worker code,
+  // never reported ready, and multithreaded inference hung at 0% CPU.
+  ort.env.wasm.wasmPaths = { mjs: mjsUrl, wasm: wasmUrl };
   const iso = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated;
   ort.env.wasm.numThreads = iso ? Math.min(8, navigator.hardwareConcurrency || 4) : 1;
   ort.env.logLevel = 'error';

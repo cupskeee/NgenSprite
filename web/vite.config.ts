@@ -11,6 +11,7 @@ const ortAlias = ORT_FLAVOR === 'wasm'
   ? [
       { find: /^onnxruntime-web\/webgpu$/, replacement: 'onnxruntime-web/wasm' },
       { find: /^onnxruntime-web\/ort-wasm-simd-threaded\.asyncify\.wasm/, replacement: 'onnxruntime-web/ort-wasm-simd-threaded.wasm' },
+      { find: /^onnxruntime-web\/ort-wasm-simd-threaded\.asyncify\.mjs/, replacement: 'onnxruntime-web/ort-wasm-simd-threaded.mjs' },
     ]
   : [];
 
