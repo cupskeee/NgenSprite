@@ -3,7 +3,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/cupskeee/NgenSprite/actions/workflows/ci.yml"><img src="https://github.com/cupskeee/NgenSprite/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/cupskeee/NgenSprite/actions/workflows/ci.yml"><img src="https://github.com/cupskeee/NgenSprite/actions/workflows/ci.yml/badge.svg" alt="CI (engine)"></a>
+  <a href="https://github.com/cupskeee/NgenSprite/actions/workflows/ci-web.yml"><img src="https://github.com/cupskeee/NgenSprite/actions/workflows/ci-web.yml/badge.svg" alt="CI (studio)"></a>
   <a href="https://github.com/cupskeee/NgenSprite/releases"><img src="https://img.shields.io/github/v/release/cupskeee/NgenSprite?include_prereleases&label=release&color=ffb347" alt="Release"></a>
   <img src="https://img.shields.io/badge/python-3.11%E2%80%933.14-41a6f6" alt="Python 3.11–3.14">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-7bd88f" alt="Apache-2.0"></a>
