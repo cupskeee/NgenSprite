@@ -123,17 +123,58 @@ interface PatchIO {
   o2b: Float32Array;
 }
 
-let ortConfigured = false;
-function configureOrt(): void {
-  if (ortConfigured) return;
-  // Serve ORT's Emscripten glue as its own file. The bundled glue spawns its pthread workers from
-  // import.meta.url, which after bundling is our jobs-worker chunk: the threads ran our worker code,
-  // never reported ready, and multithreaded inference hung at 0% CPU.
-  ort.env.wasm.wasmPaths = { mjs: mjsUrl, wasm: wasmUrl };
-  const iso = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated;
-  ort.env.wasm.numThreads = iso ? Math.min(8, navigator.hardwareConcurrency || 4) : 1;
-  ort.env.logLevel = 'error';
-  ortConfigured = true;
+let ortConfigured: Promise<void> | null = null;
+
+/**
+ * Where onnxruntime gets its wasm binary. A static host may publish a large binary as numbered
+ * parts (scripts/split-assets.mjs writes <file>.part1..N and <file>.parts.json). When the parts
+ * index exists, fetch the parts, join them, check size and SHA-256, and pass the bytes in;
+ * otherwise let onnxruntime fetch the single file.
+ */
+async function loadOrtWasm(): Promise<void> {
+  let index: { size: number; sha256: string; parts: number } | null = null;
+  try {
+    const r = await fetch(`${wasmUrl}.parts.json`);
+    // SPA hosts answer unknown paths with index.html, so require JSON.
+    if (r.ok && (r.headers.get('content-type') ?? '').includes('json')) index = await r.json();
+  } catch {
+    index = null;
+  }
+  if (!index) {
+    ort.env.wasm.wasmPaths = { mjs: mjsUrl, wasm: wasmUrl };
+    return;
+  }
+  const buf = new Uint8Array(index.size);
+  let at = 0;
+  for (let n = 1; n <= index.parts; n++) {
+    const r = await fetch(`${wasmUrl}.part${n}`);
+    if (!r.ok) throw new Error(`could not download the inference runtime (part ${n}: HTTP ${r.status})`);
+    const part = new Uint8Array(await r.arrayBuffer());
+    if (at + part.length > index.size) throw new Error('the inference runtime download is larger than expected');
+    buf.set(part, at);
+    at += part.length;
+  }
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', buf));
+  const hex = Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
+  if (at !== index.size || hex !== index.sha256) throw new Error('the inference runtime download did not match its checksum');
+  ort.env.wasm.wasmPaths = { mjs: mjsUrl };
+  ort.env.wasm.wasmBinary = buf.buffer;
+}
+
+function configureOrt(): Promise<void> {
+  if (!ortConfigured) {
+    // Serve ORT's Emscripten glue as its own file. The bundled glue spawns its pthread workers from
+    // import.meta.url, which after bundling is our jobs-worker chunk: the threads ran our worker code,
+    // never reported ready, and multithreaded inference hung at 0% CPU.
+    const iso = typeof crossOriginIsolated !== 'undefined' && crossOriginIsolated;
+    ort.env.wasm.numThreads = iso ? Math.min(8, navigator.hardwareConcurrency || 4) : 1;
+    ort.env.logLevel = 'error';
+    ortConfigured = loadOrtWasm().catch((e) => {
+      ortConfigured = null;
+      throw e;
+    });
+  }
+  return ortConfigured;
 }
 
 declare const __ORT_FLAVOR__: 'webgpu' | 'wasm' | undefined;
@@ -188,7 +229,7 @@ export class LiliOnnx {
   async load(variant: LiliVariant, onStage: (s: string) => void = () => {}): Promise<number> {
     if (this.dit && this.variant === variant) return 0;
     await this.unload();
-    configureOrt();
+    await configureOrt();
     const t0 = performance.now();
     const bytes = async (p: string) => new Uint8Array(await (await this.store.getFile(p)).arrayBuffer());
     const prec = variant.endsWith('f16') ? 'f16' : 'f32';

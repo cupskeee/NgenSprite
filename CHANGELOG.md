@@ -16,7 +16,9 @@ and versions follow [Semantic Versioning](https://semver.org/). 0.x releases are
 
 ### Added
 - Hosted No Local Engine studio at https://ngensprite.yusuframadhan.dev (Cloudflare static assets,
-  WASM inference backend).
+  in-browser LiliPixel on WebGPU or WASM). Assets over the host's 25 MiB per-file limit (the WebGPU
+  onnxruntime wasm) are published as checksummed parts and joined in the browser
+  (`web/scripts/split-assets.mjs`).
 
 ## [0.1.1] - 2026-12-06
 

@@ -4,8 +4,8 @@ import react from '@vitejs/plugin-react';
 // The same bundle is served by the native engine (studio) and deployable as a static site
 // (landing page + No Local Engine browser studio).
 // NGS_ORT=wasm builds the in-browser LiliPixel runtime against the WASM-only onnxruntime build
-// (14.5 MB wasm) instead of the WebGPU-capable one (28.7 MB). Used for hosts with a per-file size limit
-// such as Cloudflare Workers static assets (25 MiB). Default: webgpu.
+// (14.5 MB wasm) instead of the WebGPU-capable one (28.7 MB). Default: webgpu. The hosted site keeps
+// webgpu and splits the large wasm into parts instead (scripts/split-assets.mjs, run by build:site).
 const ORT_FLAVOR = process.env.NGS_ORT === 'wasm' ? 'wasm' : 'webgpu';
 const ortAlias = ORT_FLAVOR === 'wasm'
   ? [

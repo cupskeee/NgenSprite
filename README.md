@@ -95,7 +95,7 @@ See [docs/SELF_HOSTING.md](docs/SELF_HOSTING.md) for TLS, remote access and GPU 
 | | **Local Engine** | **No Local Engine** | **Self-Hosted** |
 |---|---|---|---|
 | Install | `ngensprite serve` | none: [open it in your browser](https://ngensprite.yusuframadhan.dev) | native or Docker on your server |
-| AI engines | LiliPixel, SD 1.5, SDXL, FLUX.2 klein (Z-Image experimental) | LiliPixel via WASM (WebGPU when served by the engine) | same as Local Engine |
+| AI engines | LiliPixel, SD 1.5, SDXL, FLUX.2 klein (Z-Image experimental) | LiliPixel via WebGPU or WASM | same as Local Engine |
 | Acceleration | CUDA · MPS · ROCm · XPU · CPU | browser | your server's hardware |
 | Storage | project folders (PNG + JSON) | browser storage, with zip export | your volumes |
 | API · CLI · MCP | ✓ | — | ✓ (token + TLS) |

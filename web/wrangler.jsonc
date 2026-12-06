@@ -1,6 +1,6 @@
 // Cloudflare deployment of the static studio ("No Local Engine" mode): the built site in dist/
 // is served as static files. There is no server code: generation runs in the visitor's browser.
-// Deploy: npm run build:site && npx wrangler deploy   (WASM-only runtime: fits the 25 MiB asset limit)
+// Deploy: npm run build:site && npx wrangler deploy   (files over 20 MiB are split into parts: 25 MiB asset limit)
 {
   "name": "ngensprite",
   "compatibility_date": "2026-12-01",

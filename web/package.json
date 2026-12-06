@@ -12,7 +12,7 @@
     "test": "vitest run",
     "e2e": "playwright test",
     "gen:types": "node scripts/gen-types.mjs",
-    "build:site": "tsc --noEmit -p . && NGS_ORT=wasm vite build",
+    "build:site": "tsc --noEmit -p . && vite build && node scripts/split-assets.mjs dist",
     "deploy:site": "npm run build:site && wrangler deploy"
   },
   "dependencies": {
