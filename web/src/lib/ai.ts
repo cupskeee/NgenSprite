@@ -33,16 +33,21 @@ export function secondsPerImage(engine: EngineSummary | undefined, jobs: Record<
 export function measurement(engine: EngineSummary | undefined, jobs: Record<string, Job>, size: number): { seconds: number; side: number | null } | null {
   if (!engine) return null;
   if (engine.id === 'procedural') return { seconds: 0, side: null };
+  // A job that was interrupted and re-queued keeps its first start time, so its duration
+  // includes the interruption: only single uninterrupted attempts count as measurements.
   const done = Object.values(jobs)
-    .filter((j) => j.kind === 'generate' && j.status === 'succeeded' && j.engine === engine.id && jobSeconds(j))
+    .filter((j) => j.kind === 'generate' && j.status === 'succeeded' && j.engine === engine.id && jobSeconds(j)
+      && j.attempts <= 1 && !(j.fallbacks ?? []).some((f) => /re-queued|resuming/.test(f)))
     .map((j) => {
       const r = (j.request ?? {}) as { width?: number; height?: number; variants?: number };
       return { side: Math.max(r.width ?? 32, r.height ?? 32), per: (jobSeconds(j) as number) / Math.max(1, r.variants ?? 1), at: j.finished_at ?? '' };
     })
     .sort((a, b) => Math.abs(a.side - size) - Math.abs(b.side - size) || b.at.localeCompare(a.at));
-  if (done.length) return { seconds: done[0].per, side: done[0].side };
-  const q = engine.qualification?.seconds_per_image;
-  return q == null ? null : { seconds: q, side: null };
+  const q = engine.qualification;
+  const bench = q?.seconds_per_image == null ? null : { seconds: q.seconds_per_image, side: null, at: q.measured_at };
+  // Prefer whichever measurement is newer: a fresh benchmark (e.g. now on the GPU) beats an older job.
+  if (done.length && (!bench || done[0].at > bench.at)) return { seconds: done[0].per, side: done[0].side };
+  return bench ? { seconds: bench.seconds, side: null } : null;
 }
 
 /** "~1 min", "~20 s", "instant", or null when nothing has been measured yet. */
