@@ -23,6 +23,13 @@ from .base import EngineContext, EngineError, EngineTask
 def _worker_main(device: str, conn: Any, cancel_event: Any, manifests_json: dict[str, str]) -> None:
     """Worker entry point (spawned process)."""
     os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+    # Cap Apple GPU (MPS) allocations at the recommended working set. PyTorch's default (1.7) lets a large
+    # render spill far into swap, which can stall macOS until its watchdog reboots the machine; with the
+    # cap the job fails with a clean out-of-memory error instead. Override by setting the variable.
+    # PyTorch requires the low watermark (default 1.4) <= the high one, so set both unless the user set either.
+    if "PYTORCH_MPS_HIGH_WATERMARK_RATIO" not in os.environ and "PYTORCH_MPS_LOW_WATERMARK_RATIO" not in os.environ:
+        os.environ["PYTORCH_MPS_HIGH_WATERMARK_RATIO"] = "1.0"
+        os.environ["PYTORCH_MPS_LOW_WATERMARK_RATIO"] = "0.8"
     os.environ.setdefault("TOKENIZERS_PARALLELISM", "false")
     os.environ["HF_HUB_OFFLINE"] = "1"  # weights come only from verified packages
     os.environ["HF_HUB_DISABLE_TELEMETRY"] = "1"

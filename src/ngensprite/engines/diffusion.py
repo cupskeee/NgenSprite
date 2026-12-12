@@ -25,6 +25,9 @@ class DiffusersAdapter(EngineAdapter):
     pipeline_cls: str = ""
     #: Prompt tokens the text encoder reads; None = the tokenizer's model_max_length (77 for CLIP).
     max_prompt_tokens: int | None = None
+    #: Encode the prompt once per job, then free the text encoder during denoising and reload it from disk
+    #: for the next job. Worth it for large encoders (FLUX.2 klein: Qwen3-4B, ~8 GB in bf16).
+    release_text_encoder: bool = False
     lora_file: str = ""
     vae_subdir: str | None = None
     supports_negative = True
@@ -144,6 +147,9 @@ class DiffusersAdapter(EngineAdapter):
             if ctx.device == "mps" and hasattr(pipe, "enable_attention_slicing") and self.manifest.id == "sdxl-pixel":
                 pass  # M-series unified memory handles SDXL without slicing; slicing costs ~20% speed
             pipe.set_progress_bar_config(disable=True)
+        if self.release_text_encoder:
+            self._te_cls = type(pipe.text_encoder)
+            self._te_dir = ctx.model_dir / "base" / "text_encoder"
         self.pipe, self.device, self.dtype = pipe, ctx.device, dtype
         self._img2img = None
         self.loaded_key = key
@@ -172,6 +178,28 @@ class DiffusersAdapter(EngineAdapter):
                         m.padding_mode = "circular"
                     elif hasattr(m, "_orig_padding_mode"):
                         m.padding_mode = m._orig_padding_mode
+
+    def _prompt_embeds(self, task: EngineTask) -> dict[str, Any]:
+        """Encode the prompt once, then free the text encoder (see release_text_encoder). Returns pipeline kwargs."""
+        import gc
+
+        import torch
+
+        if not self.release_text_encoder or not hasattr(self.pipe, "encode_prompt"):
+            return {}
+        if self.pipe.text_encoder is None:  # freed after the previous job: reload (weights come from the page cache)
+            te = self._te_cls.from_pretrained(str(self._te_dir), torch_dtype=self.dtype, local_files_only=True,
+                                              use_safetensors=True)
+            self.pipe.text_encoder = te.to(self.device)
+        with torch.no_grad():
+            embeds, _ = self.pipe.encode_prompt(prompt=task.prompt, device=self.device, num_images_per_prompt=1,
+                                                max_sequence_length=self.max_prompt_tokens or 512)
+        cfg = task.guidance is not None and task.guidance > 1 and not getattr(self.pipe.config, "is_distilled", True)
+        if not cfg:  # with classifier-free guidance the pipeline still needs the encoder for its empty prompt
+            self.pipe.text_encoder = None
+            gc.collect()
+            empty_cache(self.device)
+        return {"prompt_embeds": embeds}
 
     def _call_kwargs(self, task: EngineTask) -> dict[str, Any]:
         kw: dict[str, Any] = {"prompt": task.prompt, "width": task.gen_width, "height": task.gen_height,
@@ -215,10 +243,14 @@ class DiffusersAdapter(EngineAdapter):
         with map_errors(ctx.device), MemoryTracker(ctx.device) as mem:
             self._set_circular(task.seamless and self.manifest.features.get("seamless") == "native-circular")
             try:
+                embeds = self._prompt_embeds(task)
                 for i, seed in enumerate(task.seeds):
                     if ctx.cancelled():
                         raise Cancelled()
                     kw = self._call_kwargs(task)
+                    if embeds:
+                        kw.pop("prompt", None)
+                        kw.update(embeds)
                     pipe = self.pipe
                     if task.references:
                         pipe = self._reference_kwargs(task, kw)
@@ -274,6 +306,7 @@ class SDXLAdapter(DiffusersAdapter):
 
 class Flux2Adapter(DiffusersAdapter):
     pipeline_cls = "Flux2KleinPipeline"
+    release_text_encoder = True
     max_prompt_tokens = 512  # Flux2KleinPipeline max_sequence_length default
     lora_file = "pixelart_lora.safetensors"
     supports_negative = False

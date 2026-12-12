@@ -21,6 +21,13 @@ and versions follow [Semantic Versioning](https://semver.org/). 0.x releases are
   generation as interrupted (only one tab recovers jobs, via a Web Lock).
 
 ### Changed
+- FLUX.2 klein: the prompt is encoded once per job (not once per variant) and the ~8 GB text encoder is
+  freed while the image renders, then reloaded for the next job. Peak GPU memory at 512 px fell from
+  25.7 GB to 19.3 GB (Apple M-series, 2 variants); outputs are pixel-identical.
+- Apple GPUs: the inference worker caps PyTorch's GPU memory at the recommended working set
+  (`PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.0`, low 0.8), so an oversized render fails with an out-of-memory
+  error instead of pushing macOS into swap. Set either variable yourself to override.
+- Studio time estimates only use measurements taken near the requested size.
 - Prompts are no longer capped at 1000 characters (API, MCP, CLI, studio). Each engine still reads only
   up to its text encoder's limit (LiliPixel 96 tokens, SD 1.5/SDXL 77, FLUX.2 klein 512); when a prompt
   is longer, the job now says so in its notes instead of silently ignoring the rest.

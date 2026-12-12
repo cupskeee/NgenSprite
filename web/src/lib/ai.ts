@@ -42,7 +42,11 @@ export function measurement(engine: EngineSummary | undefined, jobs: Record<stri
       const r = (j.request ?? {}) as { width?: number; height?: number; variants?: number };
       return { side: Math.max(r.width ?? 32, r.height ?? 32), per: (jobSeconds(j) as number) / Math.max(1, r.variants ?? 1), at: j.finished_at ?? '' };
     })
+    // Time grows steeply with size (larger renders), so only nearby sizes count as an estimate.
+    .filter((m) => m.side * 1.5 >= size && m.side <= size * 1.5)
     .sort((a, b) => Math.abs(a.side - size) - Math.abs(b.side - size) || b.at.localeCompare(a.at));
+  // The benchmark suite uses 32-64 px sprites; it says nothing about much larger outputs.
+  if (size > 128 && !done.length) return null;
   const q = engine.qualification;
   const bench = q?.seconds_per_image == null ? null : { seconds: q.seconds_per_image, side: null, at: q.measured_at };
   // Prefer whichever measurement is newer: a fresh benchmark (e.g. now on the GPU) beats an older job.
