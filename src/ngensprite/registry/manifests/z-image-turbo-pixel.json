@@ -37,7 +37,7 @@
   "resolutions": {
     "native": false,
     "min": 8,
-    "max": 256,
+    "max": 1024,
     "sizes": [],
     "working": 1024
   },
@@ -62,13 +62,25 @@
   },
   "variants": [
     {
+      "id": "mlx-q8",
+      "precision": "int8",
+      "backends": [
+        "mps"
+      ],
+      "runtime": "mlx",
+      "est_memory_mb": 16000,
+      "max_working": 2048
+    },
+    {
       "id": "bf16",
       "precision": "bf16",
       "backends": [
         "cuda",
         "mps"
       ],
-      "est_memory_mb": 34000
+      "est_memory_mb": 24000,
+      "runtime": "torch",
+      "max_working": 1024
     }
   ],
   "sources": [
@@ -110,8 +122,9 @@
     }
   ],
   "known_limitations": [
-    "Experimental: ~33 GB download, not benchmarked by the maintainers yet.",
-    "Transformer is stored in bf16 at ~25 GB; requires a high-memory GPU or unified memory machine."
+    "Experimental: ~33 GB download (the transformer is published in float32, ~25 GB on disk); not benchmarked by the maintainers yet.",
+    "Loaded in bf16 (~12 GB transformer + ~8 GB text encoder) on PyTorch, or quantized to 8-bit on Apple Silicon with the MLX runtime; memory estimates are unmeasured until its benchmark runs.",
+    "No safety fine-tuning or content filter is documented for this model; the operator controls the content policy (see DECISIONS D8)."
   ],
   "schema_version": 1,
   "files": [

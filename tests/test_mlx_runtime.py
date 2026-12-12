@@ -4,7 +4,7 @@ import pytest
 
 from ngensprite.engines.base import OutOfMemory, Unsupported
 from ngensprite.engines.diffusion import Flux2Adapter
-from ngensprite.engines.mlx_flux2 import mlx_errors
+from ngensprite.engines.mlx_runtime import mlx_errors
 from ngensprite.hardware import compatibility
 from ngensprite.registry import Registry
 from ngensprite.schemas import GenerateRequest
@@ -63,3 +63,14 @@ def test_pytorch_refuses_sizes_only_mlx_can_render(flux):
 def test_mlx_out_of_memory_maps_to_structured_error():
     with pytest.raises(OutOfMemory), mlx_errors():
         raise RuntimeError("[metal::malloc] Resource limit (499000) exceeded.")
+
+
+def test_zimage_uses_mlx_when_installed_and_shares_the_render_limits():
+    zi = Registry.load().get("z-image-turbo-pixel")
+    assert compatibility(zi, hw([MPS_48], mlx=True), 100 * GB, False).variant == "mlx-q8"
+    assert compatibility(zi, hw([MPS_48], mlx=False), 100 * GB, False).variant == "bf16"
+    from ngensprite.engines.diffusion import ZImageAdapter
+
+    a = ZImageAdapter.__new__(ZImageAdapter)
+    a.manifest = zi
+    assert a.mlx_model == "zimage" and a.max_side("bf16") == 512 and a.max_side("mlx-q8") == 1024

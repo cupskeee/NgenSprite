@@ -42,6 +42,48 @@ class DiffusersAdapter(EngineAdapter):
         self._img2img: Any = None
 
     # ------------------------------------------------------------------ translate
+    #: mflux model kind for variants with runtime "mlx" (engines/mlx_runtime.py); None = PyTorch only.
+    mlx_model: str | None = None
+    _mlx: Any = None
+    _mlx_dir: Path | None = None
+    _mlx_bits: int | None = None
+
+    def load(self, ctx: EngineContext) -> None:
+        v = self.manifest.variant(ctx.variant)
+        if not (v and v.runtime == "mlx" and self.mlx_model):
+            if self._mlx is not None:
+                self._mlx.unload()
+            self._torch_load(ctx)
+            return
+        key = (ctx.device, ctx.variant)
+        if self.loaded_key == key and self._mlx is not None and self._mlx.model is not None:
+            return
+        self._torch_unload()  # free the PyTorch pipeline before loading the MLX weights
+        if ctx.model_dir is None:
+            raise EngineError("not_installed", f"{self.manifest.id} is not installed")
+        from .mlx_runtime import MlxDiffusion
+
+        if self._mlx is None:
+            self._mlx = MlxDiffusion(self.mlx_model, self.lora_file)
+        self._mlx_dir = Path(ctx.model_dir)
+        self._mlx_bits = int(v.precision.removeprefix("int")) if v.precision.startswith("int") else None
+        self._mlx.load(self._mlx_dir, self._mlx_bits, float(self.manifest.defaults.get("lora_scale", 1.0)))
+        self.device, self.loaded_key = ctx.device, key
+
+    def unload(self) -> None:
+        if self._mlx is not None:
+            self._mlx.unload()
+        self._torch_unload()
+
+    def generate(self, task: EngineTask, ctx: EngineContext) -> RawOutput:
+        if self._mlx is None or self._mlx.model is None:
+            return self._torch_generate(task, ctx)
+        scale = float(1.0 if task.lora_scale is None else task.lora_scale)
+        self._mlx.load(self._mlx_dir, self._mlx_bits, scale)  # no-op unless the LoRA scale changed (baked in)
+        out = self._mlx.generate(task, ctx)
+        out.info["notes"] = self._truncation_notes(task.prompt)
+        return out
+
     def max_side(self, variant: str | None) -> int:
         """Largest logical output size for a variant: at least 2x2 rendered pixels per output pixel."""
         v = self.manifest.variant(variant)
@@ -148,11 +190,11 @@ class DiffusersAdapter(EngineAdapter):
                                                       local_files_only=True, use_safetensors=True)
         return cls.from_pretrained(str(ctx.model_dir / "base"), **kw)
 
-    def load(self, ctx: EngineContext) -> None:
+    def _torch_load(self, ctx: EngineContext) -> None:
         key = (ctx.device, ctx.variant)
         if self.loaded_key == key:
             return
-        self.unload()
+        self._torch_unload()
         if ctx.model_dir is None:
             raise EngineError("not_installed", f"{self.manifest.id} is not installed")
         dtype = self._dtype_for(ctx)
@@ -175,7 +217,7 @@ class DiffusersAdapter(EngineAdapter):
         self._img2img = None
         self.loaded_key = key
 
-    def unload(self) -> None:
+    def _torch_unload(self) -> None:
         self.pipe = None
         self._img2img = None
         self.loaded_key = None
@@ -250,7 +292,7 @@ class DiffusersAdapter(EngineAdapter):
         kw["strength"] = float(min(0.95, max(0.15, 1.0 - task.reference_strength)))
         return self._img2img
 
-    def generate(self, task: EngineTask, ctx: EngineContext) -> RawOutput:
+    def _torch_generate(self, task: EngineTask, ctx: EngineContext) -> RawOutput:
         import torch
 
         if self.pipe is None:
@@ -343,46 +385,7 @@ class SDXLAdapter(DiffusersAdapter):
 class Flux2Adapter(DiffusersAdapter):
     pipeline_cls = "Flux2KleinPipeline"
     release_text_encoder = True
-    _mlx: Any = None
-    _mlx_dir: Path | None = None
-    _mlx_bits: int | None = None
-
-    # Variants with runtime "mlx" run on Apple's MLX via mflux (engines/mlx_flux2.py); others on PyTorch.
-    def load(self, ctx: EngineContext) -> None:
-        v = self.manifest.variant(ctx.variant)
-        if not (v and v.runtime == "mlx"):
-            if self._mlx is not None:
-                self._mlx.unload()
-            super().load(ctx)
-            return
-        key = (ctx.device, ctx.variant)
-        if self.loaded_key == key and self._mlx is not None and self._mlx.model is not None:
-            return
-        super().unload()  # free the PyTorch pipeline before loading the MLX weights
-        if ctx.model_dir is None:
-            raise EngineError("not_installed", f"{self.manifest.id} is not installed")
-        from .mlx_flux2 import MlxFlux2
-
-        if self._mlx is None:
-            self._mlx = MlxFlux2(self.lora_file)
-        self._mlx_dir = Path(ctx.model_dir)
-        self._mlx_bits = int(v.precision.removeprefix("int")) if v.precision.startswith("int") else None
-        self._mlx.load(self._mlx_dir, self._mlx_bits, float(self.manifest.defaults.get("lora_scale", 1.0)))
-        self.device, self.loaded_key = ctx.device, key
-
-    def unload(self) -> None:
-        if self._mlx is not None:
-            self._mlx.unload()
-        super().unload()
-
-    def generate(self, task: EngineTask, ctx: EngineContext) -> RawOutput:
-        if self._mlx is None or self._mlx.model is None:
-            return super().generate(task, ctx)
-        scale = float(1.0 if task.lora_scale is None else task.lora_scale)
-        self._mlx.load(self._mlx_dir, self._mlx_bits, scale)  # no-op unless the LoRA scale changed (baked in)
-        out = self._mlx.generate(task, ctx)
-        out.info["notes"] = self._truncation_notes(task.prompt)
-        return out
+    mlx_model = "flux2"
     max_prompt_tokens = 512  # Flux2KleinPipeline max_sequence_length default
     lora_file = "pixelart_lora.safetensors"
     supports_negative = False
@@ -416,6 +419,7 @@ class Flux2Adapter(DiffusersAdapter):
 
 class ZImageAdapter(DiffusersAdapter):
     pipeline_cls = "ZImagePipeline"
+    mlx_model = "zimage"
     lora_file = "pixel_art_style_z_image_turbo.safetensors"
     supports_negative = False
 

@@ -1,4 +1,4 @@
-"""FLUX.2 [klein] on Apple's MLX runtime (Apple Silicon, optional ``mlx`` extra).
+"""Diffusion engines on Apple's MLX runtime (Apple Silicon, optional ``mlx`` extra): FLUX.2 [klein], Z-Image Turbo.
 
 Reviewed in-tree glue around the ``mflux`` library (MIT). It reads the same verified, installed
 safetensors package as the PyTorch adapter, with nothing downloaded and no remote code, and quantizes the
@@ -66,10 +66,23 @@ class _Progress:
                      f"variant {self.index + 1}/{self.count}: step {t + 1}/{self.steps}")
 
 
-class MlxFlux2:
-    """FLUX.2 [klein] text-to-image on MLX. Reference images stay on the PyTorch runtime (service routes them)."""
+def _model_class(kind: str) -> Any:
+    if kind == "flux2":
+        from mflux.models.flux2.variants.txt2img.flux2_klein import Flux2Klein
 
-    def __init__(self, lora_file: str | None) -> None:
+        return Flux2Klein
+    if kind == "zimage":
+        from mflux.models.z_image.variants.z_image import ZImage
+
+        return ZImage
+    raise EngineError("no_adapter", f"no MLX implementation for {kind}")
+
+
+class MlxDiffusion:
+    """Text-to-image on MLX for one mflux model kind. Reference images stay on PyTorch (the service routes them)."""
+
+    def __init__(self, kind: str, lora_file: str | None) -> None:
+        self.kind = kind
         self.lora_file = lora_file
         self.model: Any = None
         self.key: tuple[Any, ...] | None = None
@@ -81,11 +94,10 @@ class MlxFlux2:
             return
         self.unload()
         import mlx.core as mx
-        from mflux.models.flux2.variants.txt2img.flux2_klein import Flux2Klein
 
         lora = [str(model_dir / "lora" / self.lora_file)] if self.lora_file else None
         with mlx_errors():
-            model = Flux2Klein(quantize=bits, model_path=str(model_dir / "base"), lora_paths=lora,
+            model = _model_class(self.kind)(quantize=bits, model_path=str(model_dir / "base"), lora_paths=lora,
                                lora_scales=[float(lora_scale)] if lora else None)
             model.callbacks.register(self._progress)
             mx.set_cache_limit(CACHE_LIMIT_BYTES)

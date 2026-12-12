@@ -109,5 +109,9 @@ Each entry gives the affected requirement, the decision, the justification and i
 * Variants carry `max_working`, the largest measured-safe render: PyTorch FLUX 1024 (512 px output), MLX
   2048 (1024 px output). Outputs keep at least 2x2 rendered pixels per output pixel. The PyTorch cap is
   conservative on large CUDA GPUs (not measured there).
+* Z-Image Turbo gets the same treatment (`mlx-q8` first, PyTorch `bf16` capped at a 1024 render). Its
+  transformer is published in float32 (~25 GB on disk); the old 34 GB memory estimate assumed that size in
+  memory and wrongly marked it incompatible on a 48 GB Mac. Estimates (MLX ~16 GB, PyTorch ~24 GB) are
+  provisional until its benchmark runs.
 * Adding `mflux` resolves `huggingface-hub` to 1.x (mflux requires <2.0), which moves `transformers` from
   5.26 to 5.24.1 for all installs. The unit and real-model inference suites pass on these versions.
