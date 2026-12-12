@@ -11,7 +11,8 @@ from .generators import GENERATOR_VERSION, generate
 
 
 class ProceduralAdapter(EngineAdapter):
-    def translate(self, req: Any, seeds: list[int], refs: list[np.ndarray] | None = None) -> EngineTask:
+    def translate(self, req: Any, seeds: list[int], refs: list[np.ndarray] | None = None,
+                  variant: str | None = None) -> EngineTask:
         if req.reference_images:
             raise Unsupported("procedural engine does not support reference images",
                               alternatives=["sd15-pixel", "sdxl-pixel", "flux2-klein-4b-pixel"])

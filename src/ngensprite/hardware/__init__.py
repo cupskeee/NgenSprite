@@ -110,7 +110,12 @@ def compatibility(
         if backend not in m.platforms.get("backends", []):
             continue
         for v in m.variants:
-            if backend not in v.backends or (v.precision not in ("n/a",) and v.precision not in dev["precisions"]):
+            if backend not in v.backends:
+                continue
+            if v.runtime == "mlx":
+                if not hw.get("mlx", {}).get("installed"):
+                    continue
+            elif v.precision not in ("n/a",) and v.precision not in dev["precisions"]:
                 continue
             mem_total = dev.get("memory_total_bytes") or 0
             if dev.get("unified_memory"):

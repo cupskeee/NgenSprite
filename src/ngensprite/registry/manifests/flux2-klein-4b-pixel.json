@@ -41,7 +41,7 @@
   "resolutions": {
     "native": false,
     "min": 8,
-    "max": 256,
+    "max": 1024,
     "sizes": [],
     "working": 512
   },
@@ -66,6 +66,16 @@
   },
   "variants": [
     {
+      "id": "mlx-q8",
+      "precision": "int8",
+      "backends": [
+        "mps"
+      ],
+      "runtime": "mlx",
+      "est_memory_mb": 20000,
+      "max_working": 2048
+    },
+    {
       "id": "bf16",
       "precision": "bf16",
       "backends": [
@@ -74,7 +84,9 @@
         "xpu",
         "cpu"
       ],
-      "est_memory_mb": 18000
+      "est_memory_mb": 18000,
+      "runtime": "torch",
+      "max_working": 1024
     },
     {
       "id": "bf16-offload",
@@ -83,7 +95,9 @@
         "cuda"
       ],
       "est_memory_mb": 9000,
-      "offload": true
+      "offload": true,
+      "runtime": "torch",
+      "max_working": 1024
     }
   ],
   "sources": [

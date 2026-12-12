@@ -216,6 +216,19 @@ def torch_backends() -> dict[str, Any]:
     return info
 
 
+def mlx_info() -> dict[str, Any]:
+    """Whether Apple's MLX runtime and mflux are installed (Apple Silicon only). Not imported here: the
+    benchmark measures whether it actually runs."""
+    if platform.system() != "Darwin" or platform.machine() != "arm64":
+        return {"installed": False, "reason": "MLX needs Apple Silicon"}
+    from importlib.metadata import PackageNotFoundError, version
+
+    try:
+        return {"installed": True, "mlx": version("mlx"), "mflux": version("mflux")}
+    except PackageNotFoundError:
+        return {"installed": False, "reason": "install the 'mlx' extra"}
+
+
 def probe() -> dict[str, Any]:
     t0 = time.perf_counter()
     report = {
@@ -227,6 +240,7 @@ def probe() -> dict[str, Any]:
         "nvidia_smi": nvidia_smi(),
         "apple_gpu": apple_gpu(),
         "torch": torch_backends(),
+        "mlx": mlx_info(),
         "env": {k: os.environ[k] for k in ("CUDA_VISIBLE_DEVICES", "HIP_VISIBLE_DEVICES", "PYTORCH_ENABLE_MPS_FALLBACK")
                 if k in os.environ},
     }

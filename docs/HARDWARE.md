@@ -22,7 +22,7 @@ Profiles and Auto-mode routing use only those measurements.
 
 | Backend | Code path | Status in this repository |
 |---|---|---|
-| Apple MPS (Metal) | PyTorch MPS | Measured on Apple M4 Pro, 48 GiB unified memory (macOS 27.2): procedural, LiliPixel, SD 1.5 and FLUX.2 klein **Verified**; SDXL **Slow** (69 s/image) — see BENCHMARKS.md |
+| Apple MPS (Metal) | PyTorch MPS; MLX for FLUX.2 klein (optional `mlx` extra) | Measured on Apple M4 Pro, 48 GiB unified memory (macOS 27.2): procedural, LiliPixel, SD 1.5 and FLUX.2 klein **Verified**; SDXL **Slow** (69 s/image). FLUX.2 klein on MLX (8-bit): **Verified**, 7.8 s/image quick suite, 1024 px outputs in 152 s at 12 GB MLX peak — see BENCHMARKS.md |
 | CPU (arm64 macOS) | PyTorch CPU | Probe and procedural verified. LiliPixel fp32 measured at the same per-step speed as MPS in a profiling run. bf16 on CPU is ~13× slower, so the variant order avoids it |
 | CPU (Linux arm64, Docker) | PyTorch CPU wheels | Container built and run: probe, API, auth, procedural generation, studio. AI engines not benchmarked in the container |
 | NVIDIA CUDA | PyTorch CUDA, fp16/bf16, optional model CPU offload | **Measured on Tesla T4** (Kaggle, Linux x86_64, CUDA 13): LiliPixel **Verified**, 5.2 s/image, 1.3 GB peak. SD 1.5, SDXL and FLUX.2 not yet run on CUDA. T4 bf16 is emulated |

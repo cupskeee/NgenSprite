@@ -51,6 +51,11 @@ class Variant(BaseModel):
     backends: list[str]
     est_memory_mb: int = 0
     offload: bool = False
+    #: Inference runtime: PyTorch (default) or Apple's MLX (Apple Silicon, optional 'mlx' extra).
+    runtime: Literal["torch", "mlx"] = "torch"
+    #: Largest working (render) size this variant may use, in pixels per side; None = the manifest's working size.
+    #: Measured: larger renders on PyTorch/MPS stalled a 48 GB Mac (see DECISIONS D15).
+    max_working: int | None = None
 
 
 class License(BaseModel):

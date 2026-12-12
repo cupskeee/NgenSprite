@@ -50,7 +50,7 @@ class Settings(BaseSettings):
     # Resource limits
     max_queue: int = Field(default=64, ge=1)
     max_variants: int = Field(default=16, ge=1, le=64)
-    max_dimension: int = Field(default=512, ge=8, le=2048)
+    max_dimension: int = Field(default=1024, ge=8, le=2048)
     max_upload_bytes: int = Field(default=20 * 1024 * 1024, ge=1024)
     job_retention: int = Field(default=500, ge=10)
     job_retries: int = Field(default=1, ge=0, le=5)

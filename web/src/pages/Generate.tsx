@@ -5,7 +5,7 @@ import { aiEngines, defaultAiEngine, deviceLabel, estimateLabel, measurement, se
 import { Field, JobLine, PixelImage, Swatches, ValidationBadge } from '../components/common';
 import type { AssetMeta, EngineSummary, GenerateRequest, Job } from '../runtime/types';
 
-const SIZES = [16, 24, 32, 48, 64, 96, 128, 256];
+const SIZES = [16, 24, 32, 48, 64, 96, 128, 256, 512, 1024];
 const ASSET_LABELS: Record<string, string> = {
   sprite: 'Sprite', character: 'Character', object: 'Object', item: 'Inventory item', icon: 'Icon', tile: 'Seamless tile',
   tileset: 'Terrain tileset', environment: 'Environment / background', animation: 'Animation strip',

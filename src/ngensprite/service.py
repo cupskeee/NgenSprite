@@ -600,11 +600,18 @@ class EngineService:
                 else:
                     hw = await asyncio.to_thread(self.hardware.report)
                     variant = compatibility(m, hw, None, True, device).variant
+        v = m.variant(variant)
+        if refs and v is not None and v.runtime == "mlx":
+            # Reference images run on PyTorch (the MLX runtime covers text-to-image only)
+            torch_v = next((x for x in m.variants if x.runtime == "torch" and device.split(":")[0] in x.backends), None)
+            if torch_v is not None:
+                job.fallbacks.append(f"reference images use the PyTorch runtime ({torch_v.id} instead of {variant})")
+                variant = torch_v.id
         base_seed = req.seed if req.seed is not None else secrets.randbits(31)
         seeds = [(base_seed + i) & 0xFFFFFFFF for i in range(req.variants)]
         ad = self._translator(engine_id)
         try:
-            task = ad.translate(req, seeds, refs)
+            task = ad.translate(req, seeds, refs, variant=variant)
         except EngineError as e:
             raise ServiceError(e.code, e.message) from e
         progress = self._progress_cb(job, 0.0, 0.9)
@@ -761,7 +768,7 @@ class EngineService:
             req = GenerateRequest.model_validate({**case, "seed": 1234 + i, "variants": 1, "project": "benchmarks",
                                                   "engine": m.id, "allow_unverified": True})
             ad = self._translator(m.id)
-            task = ad.translate(req, [1234 + i])
+            task = ad.translate(req, [1234 + i], variant=variant)
             prog = self._progress_cb(job, i / len(cases), (i + 1) / len(cases))
             try:
                 out = await self._infer(job, m.id, variant, device, task, prog)

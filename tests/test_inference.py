@@ -91,7 +91,9 @@ def test_benchmark_qualifies_and_auto_routes(client):
 @pytest.mark.skipif(not installed("lilipixel-v1"), reason="lilipixel-v1 not installed")
 def test_cancel_running_ai_job_and_worker_crash_recovery(client):
     svc = client.app.state.service
+    # 64 px LiliPixel renders opaque scenes (transparency is 16/32 px only)
     r = client.post("/api/v1/generate", json={"prompt": "castle", "asset_type": "sprite", "width": 64, "height": 64,
+                                              "transparent_background": False,
                                               "variants": 4, "engine": "lilipixel-v1", "allow_unverified": True,
                                               "engine_options": {"steps": 80}})
     jid = r.json()["job_id"]

@@ -40,6 +40,9 @@ ml = [
   "tokenizers>=0.20",
   "sentencepiece>=0.2",
 ]
+mlx = [
+    "mflux==0.24.0 ; platform_machine == 'arm64' and sys_platform == 'darwin'",
+]
 
 [project.scripts]
 ngensprite = "ngensprite.cli:app"

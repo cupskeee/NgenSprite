@@ -102,7 +102,8 @@ class EngineAdapter(abc.ABC):
 
     # --- request translation ------------------------------------------------------------
     @abc.abstractmethod
-    def translate(self, req: Any, seeds: list[int], refs: list[np.ndarray] | None = None) -> EngineTask:
+    def translate(self, req: Any, seeds: list[int], refs: list[np.ndarray] | None = None,
+                  variant: str | None = None) -> EngineTask:
         """Map a GenerateRequest to engine parameters, raising Unsupported for missing features."""
 
     # --- model lifecycle ----------------------------------------------------------------

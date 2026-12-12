@@ -28,7 +28,8 @@ class LiliPixelAdapter(EngineAdapter):
         self.pad_id = 151643
 
     # ------------------------------------------------------------------ translate
-    def translate(self, req: Any, seeds: list[int], refs: list[np.ndarray] | None = None) -> EngineTask:
+    def translate(self, req: Any, seeds: list[int], refs: list[np.ndarray] | None = None,
+                  variant: str | None = None) -> EngineTask:
         self.check_features(req)
         side = max(req.width, req.height)
         if side > 64:

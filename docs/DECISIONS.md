@@ -92,3 +92,22 @@ Each entry gives the affected requirement, the decision, the justification and i
   benchmarked engines; the benchmark stays available on Engines.
 * Time estimates in the UI come from finished jobs on this device, else the benchmark. They never
   change the qualification.
+
+## D15. FLUX.2 klein on Apple's MLX runtime; per-variant render limits
+* **Requirement:** engines are qualified by measured benchmarks; one engine process owns one inference
+  worker per device; data-only weights, no remote code.
+* FLUX.2 klein gains an `mlx-q8` variant (`runtime: "mlx"`, Apple Silicon, optional `mlx` extra = `mflux`,
+  MIT). It reuses the installed, hash-checked safetensors package (no extra download) and quantizes to
+  8-bit at load; the pixel LoRA is baked in. It runs in the same `mps` worker as PyTorch; the adapter loads
+  one runtime at a time. The variant is listed first, so a benchmark on a Mac with MLX installed qualifies
+  it, and routing follows that measured qualification. Reference images stay on PyTorch (mflux needs a
+  separate edit model), recorded in `job.fallbacks`.
+* Why: on an M4 Pro (48 GB) a 2048x2048 render (1024 px output) on PyTorch/MPS exhausted memory and once
+  stalled macOS into a watchdog reboot. MLX 8-bit with tiled VAE decoding rendered it in 17.9 GB (152 s
+  through the engine, 12 GB MLX peak). At 1024x1024 the runtimes are comparable (MLX 8-bit ~23 s vs PyTorch
+  bf16 24 s per image, same quality); 4-bit dropped prompt detail, so it is not offered.
+* Variants carry `max_working`, the largest measured-safe render: PyTorch FLUX 1024 (512 px output), MLX
+  2048 (1024 px output). Outputs keep at least 2x2 rendered pixels per output pixel. The PyTorch cap is
+  conservative on large CUDA GPUs (not measured there).
+* Adding `mflux` resolves `huggingface-hub` to 1.x (mflux requires <2.0), which moves `transformers` from
+  5.26 to 5.24.1 for all installs. The unit and real-model inference suites pass on these versions.

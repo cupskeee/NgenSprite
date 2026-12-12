@@ -45,6 +45,10 @@ and versions follow [Semantic Versioning](https://semver.org/). 0.x releases are
   "Export all projects" from the default view. Mobile layout fits the screen; modals manage focus.
 
 ### Added
+- FLUX.2 klein on Apple's MLX runtime (Apple Silicon, `mlx` extra), decision D15. It renders FLUX outputs up
+  to **1024 px** (2048x2048 renders) in ~18 GB, where PyTorch on Apple GPUs is capped at 512 px. Routing
+  switches to it after FLUX's benchmark (measured 7.8 s/image on an M4 Pro); reference images keep using
+  PyTorch, with a note. The server accepts up to 1024 px by default (`max_dimension`).
 - Hosted No Local Engine studio at https://ngensprite.yusuframadhan.dev (Cloudflare static assets,
   in-browser LiliPixel on WebGPU or WASM). Assets over the host's 25 MiB per-file limit (the WebGPU
   onnxruntime wasm) are published as checksummed parts and joined in the browser

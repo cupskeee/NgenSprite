@@ -18,6 +18,10 @@ ngensprite serve --open
 ```
 Drop `[ml]` for a procedural-only install without PyTorch. Each release lists `SHA256SUMS`.
 
+On Apple Silicon, add the `mlx` extra (`ngensprite[ml,mlx]`) to run FLUX.2 klein on Apple's MLX runtime: about
+the same speed at small sizes, but it renders up to 1024 px outputs (2048x2048) in ~18 GB where PyTorch tops out at
+512 px. After installing it, run FLUX's benchmark on **Engines** so routing switches to the MLX variant.
+
 ### From source
 
 macOS / Linux:

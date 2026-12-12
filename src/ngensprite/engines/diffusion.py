@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import math
 import time
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -41,9 +42,21 @@ class DiffusersAdapter(EngineAdapter):
         self._img2img: Any = None
 
     # ------------------------------------------------------------------ translate
-    def working_size(self, w: int, h: int) -> tuple[int, int]:
+    def max_side(self, variant: str | None) -> int:
+        """Largest logical output size for a variant: at least 2x2 rendered pixels per output pixel."""
+        v = self.manifest.variant(variant)
+        working = int(self.manifest.resolutions.get("working", 512))
+        top = max(working, v.max_working or 0) if v else working
+        return min(int(self.manifest.resolutions.get("max", 256)), top // 2)
+
+    def working_size(self, w: int, h: int, variant: str | None = None) -> tuple[int, int]:
         working = int(self.manifest.resolutions.get("working", 512))
         side = max(w, h)
+        v = self.manifest.variant(variant)
+        # Large outputs render above the usual working size (2x2 rendered pixels per output pixel),
+        # up to the variant's measured max_working.
+        if v and v.max_working and side * 2 > working:
+            working = min(v.max_working, side * 2)
         s = max(1, working // side)
         gw = max(64, int(math.ceil(w * s / 16)) * 16)
         gh = max(64, int(math.ceil(h * s / 16)) * 16)
@@ -69,15 +82,23 @@ class DiffusersAdapter(EngineAdapter):
             parts.append("limited color palette, flat colors")
         return ", ".join(p for p in parts if p)
 
-    def translate(self, req: Any, seeds: list[int], refs: list[np.ndarray] | None = None) -> EngineTask:
+    def translate(self, req: Any, seeds: list[int], refs: list[np.ndarray] | None = None,
+                  variant: str | None = None) -> EngineTask:
         self.check_features(req)
-        lim = self.manifest.resolutions
-        if max(req.width, req.height) > lim.get("max", 256):
-            raise Unsupported(f"{self.manifest.id} supports at most {lim.get('max')} px logical size")
+        side = max(req.width, req.height)
+        top = self.max_side(variant)
+        if side > top:
+            msg = f"{self.manifest.name} supports at most {top} px"
+            v = self.manifest.variant(variant)
+            bigger = [x for x in self.manifest.variants if x.max_working and x.max_working // 2 >= side]
+            if v and v.runtime == "torch" and any(x.runtime == "mlx" for x in bigger):
+                msg += " with PyTorch; on Apple Silicon the MLX runtime renders larger (install the 'mlx' extra" \
+                       " and run the engine's benchmark)"
+            raise Unsupported(msg)
         if req.asset_type.value in ("tileset", "animation"):
             raise Unsupported(f"{self.manifest.id} does not generate {req.asset_type.value} assets",
                               alternatives=["procedural"])
-        gw, gh = self.working_size(req.width, req.height)
+        gw, gh = self.working_size(req.width, req.height, variant)
         d, eo = self.manifest.defaults, req.engine_options
         steps = eo.steps or d.get("steps", 25)
         if req.mode.value == "fast" and not eo.steps:
@@ -275,9 +296,24 @@ class DiffusersAdapter(EngineAdapter):
                                "inference_seconds": round(time.perf_counter() - t0, 3),
                                "notes": self._truncation_notes(task.prompt)})
 
+    def _counting_tokenizer(self) -> Any:
+        """Tokenizer for counting prompt tokens when no PyTorch pipeline is loaded (e.g. the MLX runtime)."""
+        base = getattr(self, "_mlx_dir", None)
+        if base is None:
+            return None
+        if getattr(self, "_count_tok", None) is None:
+            try:
+                from transformers import AutoTokenizer
+
+                self._count_tok = AutoTokenizer.from_pretrained(str(Path(base) / "base" / "tokenizer"),
+                                                                local_files_only=True)
+            except Exception:  # counting is best-effort; it must not fail the job
+                return None
+        return self._count_tok
+
     def _truncation_notes(self, prompt: str) -> list[str]:
         """Say when the text encoder will ignore the end of a long prompt (it truncates silently)."""
-        tok = getattr(self.pipe, "tokenizer", None)
+        tok = getattr(self.pipe, "tokenizer", None) or self._counting_tokenizer()
         if tok is None:
             return []
         limit = self.max_prompt_tokens or getattr(tok, "model_max_length", None)
@@ -307,6 +343,46 @@ class SDXLAdapter(DiffusersAdapter):
 class Flux2Adapter(DiffusersAdapter):
     pipeline_cls = "Flux2KleinPipeline"
     release_text_encoder = True
+    _mlx: Any = None
+    _mlx_dir: Path | None = None
+    _mlx_bits: int | None = None
+
+    # Variants with runtime "mlx" run on Apple's MLX via mflux (engines/mlx_flux2.py); others on PyTorch.
+    def load(self, ctx: EngineContext) -> None:
+        v = self.manifest.variant(ctx.variant)
+        if not (v and v.runtime == "mlx"):
+            if self._mlx is not None:
+                self._mlx.unload()
+            super().load(ctx)
+            return
+        key = (ctx.device, ctx.variant)
+        if self.loaded_key == key and self._mlx is not None and self._mlx.model is not None:
+            return
+        super().unload()  # free the PyTorch pipeline before loading the MLX weights
+        if ctx.model_dir is None:
+            raise EngineError("not_installed", f"{self.manifest.id} is not installed")
+        from .mlx_flux2 import MlxFlux2
+
+        if self._mlx is None:
+            self._mlx = MlxFlux2(self.lora_file)
+        self._mlx_dir = Path(ctx.model_dir)
+        self._mlx_bits = int(v.precision.removeprefix("int")) if v.precision.startswith("int") else None
+        self._mlx.load(self._mlx_dir, self._mlx_bits, float(self.manifest.defaults.get("lora_scale", 1.0)))
+        self.device, self.loaded_key = ctx.device, key
+
+    def unload(self) -> None:
+        if self._mlx is not None:
+            self._mlx.unload()
+        super().unload()
+
+    def generate(self, task: EngineTask, ctx: EngineContext) -> RawOutput:
+        if self._mlx is None or self._mlx.model is None:
+            return super().generate(task, ctx)
+        scale = float(1.0 if task.lora_scale is None else task.lora_scale)
+        self._mlx.load(self._mlx_dir, self._mlx_bits, scale)  # no-op unless the LoRA scale changed (baked in)
+        out = self._mlx.generate(task, ctx)
+        out.info["notes"] = self._truncation_notes(task.prompt)
+        return out
     max_prompt_tokens = 512  # Flux2KleinPipeline max_sequence_length default
     lora_file = "pixelart_lora.safetensors"
     supports_negative = False
