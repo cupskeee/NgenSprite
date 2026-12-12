@@ -121,7 +121,7 @@ class EngineOptions(Strict):
 
 
 class GenerateRequest(Strict):
-    prompt: str = Field(default="", max_length=1000)
+    prompt: str = ""  # no length cap: engines read up to their token limit and say so when they truncate
     asset_type: AssetType = AssetType.sprite
     style: str | None = Field(default=None, max_length=64)
     width: int = Field(default=32, ge=4, le=2048)

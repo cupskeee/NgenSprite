@@ -130,7 +130,7 @@ def build_mcp(factory: Callable[[], httpx.AsyncClient], name: str = "ngensprite"
                              "reference_asset_ids). Returns a job_id immediately; set wait_seconds to block "
                              "until done and receive previews.")
     async def generate(
-        prompt: Annotated[str, Field(max_length=1000, description="What to draw")] = "",
+        prompt: Annotated[str, Field(description="What to draw (long prompts are cut to the engine's token limit, with a note)")] = "",
         asset_type: AssetTypeLit = "sprite",
         width: Annotated[int, Field(ge=4, le=512)] = 32,
         height: Annotated[int, Field(ge=4, le=512)] = 32,

@@ -112,6 +112,17 @@ class LiliPixelAdapter(EngineAdapter):
         empty_cache(dev)
 
     # ------------------------------------------------------------------ inference
+    def _truncation_notes(self, prompt: str) -> list[str]:
+        n = self.prompt_tokens(prompt)
+        if n <= self.text_len:
+            return []
+        return [f"the prompt is {n} tokens; LiliPixel reads only the first {self.text_len}, so the rest was ignored"]
+
+    def prompt_tokens(self, prompt: str) -> int:
+        """Token count of a prompt before truncation to text_len."""
+        enc = self.tokenizer.encode(prompt if prompt.strip() else ".", add_special_tokens=False)
+        return len(enc.ids) + sum(len(o.ids) for o in enc.overflowing)
+
     def _encode(self, prompts: list[str]) -> tuple[Any, Any]:
         import torch
 
@@ -179,7 +190,7 @@ class LiliPixelAdapter(EngineAdapter):
         return RawOutput(images=images, native=native, peak_memory_bytes=mem.peak,
                          info={"steps": steps, "guidance": cfg_scale, "gen_size": size,
                                "inference_seconds": round(time.perf_counter() - t0, 3),
-                               "prompt_used": task.prompt})
+                               "prompt_used": task.prompt, "notes": self._truncation_notes(task.prompt)})
 
     @staticmethod
     def _fit(img: np.ndarray, w: int, h: int) -> np.ndarray:

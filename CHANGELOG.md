@@ -21,6 +21,9 @@ and versions follow [Semantic Versioning](https://semver.org/). 0.x releases are
   generation as interrupted (only one tab recovers jobs, via a Web Lock).
 
 ### Changed
+- Prompts are no longer capped at 1000 characters (API, MCP, CLI, studio). Each engine still reads only
+  up to its text encoder's limit (LiliPixel 96 tokens, SD 1.5/SDXL 77, FLUX.2 klein 512); when a prompt
+  is longer, the job now says so in its notes instead of silently ignoring the rest.
 - Studio first-run flow (decision D14): Generate has an engine switch (Procedural · instant / AI,
   plus Auto on the local engine). Choosing AI when it isn't installed downloads it and then makes
   your sprite in one step, with an honest size/speed note and a download indicator on every page.

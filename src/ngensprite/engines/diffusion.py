@@ -23,6 +23,8 @@ TYPE_HINTS = {
 
 class DiffusersAdapter(EngineAdapter):
     pipeline_cls: str = ""
+    #: Prompt tokens the text encoder reads; None = the tokenizer's model_max_length (77 for CLIP).
+    max_prompt_tokens: int | None = None
     lora_file: str = ""
     vae_subdir: str | None = None
     supports_negative = True
@@ -238,7 +240,25 @@ class DiffusersAdapter(EngineAdapter):
         return RawOutput(images=images, native=False, peak_memory_bytes=mem.peak,
                          info={"steps": steps, "guidance": task.guidance, "gen_size": [task.gen_width, task.gen_height],
                                "lora_scale": task.lora_scale, "prompt_used": task.prompt,
-                               "inference_seconds": round(time.perf_counter() - t0, 3)})
+                               "inference_seconds": round(time.perf_counter() - t0, 3),
+                               "notes": self._truncation_notes(task.prompt)})
+
+    def _truncation_notes(self, prompt: str) -> list[str]:
+        """Say when the text encoder will ignore the end of a long prompt (it truncates silently)."""
+        tok = getattr(self.pipe, "tokenizer", None)
+        if tok is None:
+            return []
+        limit = self.max_prompt_tokens or getattr(tok, "model_max_length", None)
+        if not limit or limit > 100_000:
+            return []
+        try:
+            n = len(tok(prompt, truncation=False)["input_ids"])
+        except Exception:  # a counting failure must not fail the job
+            return []
+        if n <= limit:
+            return []
+        return [f"the prompt is about {n} tokens; {self.manifest.name} reads only the first {limit}, "
+                "so the rest was ignored"]
 
 
 class SD15Adapter(DiffusersAdapter):
@@ -254,6 +274,7 @@ class SDXLAdapter(DiffusersAdapter):
 
 class Flux2Adapter(DiffusersAdapter):
     pipeline_cls = "Flux2KleinPipeline"
+    max_prompt_tokens = 512  # Flux2KleinPipeline max_sequence_length default
     lora_file = "pixelart_lora.safetensors"
     supports_negative = False
 

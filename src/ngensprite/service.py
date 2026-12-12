@@ -621,6 +621,7 @@ class EngineService:
                                seeds: list[int], out: WorkerResult, infer_s: float) -> JobResult:
         ids, warnings = [], list(job.fallbacks)
         info = out.info
+        warnings.extend(str(n) for n in info.get("notes", []))
         frames = int(info.get("frames", 1))
         cols = int(info.get("columns", frames))
         for i, img in enumerate(out.images):

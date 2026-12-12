@@ -205,7 +205,7 @@ export function GeneratePage() {
           <EngineNote choice={effChoice} ai={ai} untested={untestedAi} jobs={jobs} side={side} />
         </div>
         <Field label="Prompt" hint={assetType === 'tile' ? 'Material, e.g. "cobblestone", "grass", "lava"' : 'Subject, colours and role, e.g. "red health potion" or "knight with a sword"'}>
-          <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} maxLength={1000} placeholder="green slime monster" required />
+          <textarea value={prompt} onChange={(e) => setPrompt(e.target.value)} rows={3} placeholder="green slime monster" required />
         </Field>
         <Field label="Asset type">
           <select value={assetType} onChange={(e) => setAssetType(e.target.value)}>

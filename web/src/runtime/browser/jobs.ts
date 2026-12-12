@@ -45,7 +45,7 @@ export function normalizeGenerate(r: Partial<GenerateRequest>): Req {
   const bad = (m: string) => {
     throw new JobError('validation_error', m, 422);
   };
-  if (typeof req.prompt !== 'string' || req.prompt.length > 1000) bad('prompt must be a string of at most 1000 characters');
+  if (typeof req.prompt !== 'string') bad('prompt must be a string');
   if (!['sprite', 'character', 'object', 'item', 'icon', 'tile', 'tileset', 'environment', 'animation'].includes(req.asset_type)) bad('invalid asset_type');
   for (const k of ['width', 'height'] as const) if (!Number.isInteger(req[k]) || req[k] < 4 || req[k] > LIMITS.max_dimension) bad(`${k} must be 4..${LIMITS.max_dimension}`);
   if (!Number.isInteger(req.variants) || req.variants < 1 || req.variants > LIMITS.max_variants) bad(`variants must be 1..${LIMITS.max_variants}`);
@@ -470,7 +470,7 @@ export class JobRunner {
       images = await lili.generate(task, this.cancelled(job.id), this.progressCb(job, lo + (hi - lo) * 0.05, hi));
     }
     return { images, native: task.genSize === req.width && req.width === req.height, seconds: (performance.now() - t0) / 1000, load, variant: v,
-      info: { steps: task.steps, guidance: task.guidance, gen_size: task.genSize, prompt_used: task.prompt, backend: v } };
+      info: { steps: task.steps, guidance: task.guidance, gen_size: task.genSize, prompt_used: task.prompt, backend: v, notes: lili.truncationNotes(task.prompt) } };
   }
 
   private async runGenerate(job: Job): Promise<Job['result']> {
@@ -483,7 +483,7 @@ export class JobRunner {
     job.progress = 0.92;
     await this.save(job);
     const ids: string[] = [];
-    const warnings = [...job.fallbacks];
+    const warnings = [...job.fallbacks, ...((out.info.notes as string[] | undefined) ?? [])];
     const frames = Number(out.info.frames ?? 1);
     const cols = Number(out.info.columns ?? frames);
     const m = engine === 'procedural' ? PROCEDURAL : LILIPIXEL_ONNX;

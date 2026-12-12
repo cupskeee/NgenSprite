@@ -279,6 +279,13 @@ export class LiliOnnx {
     this.variant = null;
   }
 
+  /** Notes for the job when the prompt is longer than the text encoder reads (it truncates). */
+  truncationNotes(prompt: string): string[] {
+    if (!this.tok) return [];
+    const n = this.tok.encode(prompt.trim() ? prompt : '.', { add_special_tokens: false }).ids.length;
+    return n > TEXT_LEN ? [`the prompt is ${n} tokens; LiliPixel reads only the first ${TEXT_LEN}, so the rest was ignored`] : [];
+  }
+
   /** Token ids + mask exactly as the export expects (no special tokens, pad 151643, truncate 96). */
   tokenize(prompt: string): { ids: number[]; mask: number[] } {
     if (!this.tok) throw new LiliError('not_loaded', 'engine not loaded');
