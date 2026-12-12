@@ -7,6 +7,7 @@ passing these checks does not imply a good-looking asset.
 from __future__ import annotations
 
 import io
+from dataclasses import replace
 
 import numpy as np
 from PIL import Image
@@ -24,7 +25,27 @@ TILE_SEAM_RATIO_WARN = 1.25
 FRAME_DRIFT_WARN_PX = 2.0
 
 
+def _art_view(img: np.ndarray, c: OutputContract) -> tuple[np.ndarray, OutputContract, ValidationCheck] | None:
+    """For pixel_scale > 1: the art-resolution image and contract, plus the check that the scale-up is exact."""
+    ps = max(1, int(c.pixel_scale or 1))
+    if ps <= 1:
+        return None
+    h, w = img.shape[:2]
+    exact = h % ps == 0 and w % ps == 0 and is_single_color_per_cell(img, ps)
+    check = ValidationCheck(name="pixel_scale", passed=exact, value=ps,
+                            detail=f"each art pixel is exactly {ps}x{ps}" if exact
+                            else f"not an exact {ps}x scale-up of the art grid")
+    return img[::ps, ::ps], replace(c, width=c.width // ps, height=c.height // ps, pixel_scale=1), check
+
+
 def validate(img: np.ndarray, c: OutputContract, asset_type: str | None = None) -> ValidationReport:
+    art = _art_view(img, c)
+    if art is not None:  # validate the art grid; the declared scale-up is intentional
+        art_img, art_c, check = art
+        rep = validate(art_img, art_c, asset_type)
+        rep.checks.insert(0, check)
+        rep.compliant = rep.compliant and check.passed
+        return rep
     checks: list[ValidationCheck] = []
     metrics: dict[str, float] = {}
     h, w = img.shape[:2]
@@ -156,6 +177,17 @@ def repair(img: np.ndarray, c: OutputContract, report: ValidationReport, seed: i
 def validate_and_repair(
     img: np.ndarray, c: OutputContract, asset_type: str | None = None, allow_repair: bool = True, seed: int = 0
 ) -> tuple[np.ndarray, ValidationReport]:
+    art = _art_view(img, c)
+    if art is not None:  # repair at the art grid, then scale back up
+        ps = c.pixel_scale
+        art_img, art_c, _ = art
+        fixed_art, rep = validate_and_repair(art_img, art_c, asset_type, allow_repair, seed)
+        if not rep.repaired:
+            return img, validate(img, c, asset_type)
+        fixed = np.repeat(np.repeat(fixed_art, ps, 0), ps, 1)
+        out = validate(fixed, c, asset_type)
+        out.repaired, out.warnings = True, rep.warnings + out.warnings
+        return fixed, out
     report = validate(img, c, asset_type)
     if report.compliant or not allow_repair:
         return img, report

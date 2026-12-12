@@ -313,6 +313,7 @@ def generate(
     outline: bool = False,
     seamless: bool = False,
     dither: str = "none",
+    pixel_size: Annotated[int, typer.Option(help="Each art pixel becomes NxN output pixels (size must divide)")] = 1,
     project: str = "default",
     allow_unverified: bool = False,
     out: Annotated[Path | None, typer.Option("--out", "-o", help="Write PNGs to this directory")] = None,
@@ -337,7 +338,7 @@ def generate(
         "allow_unverified": allow_unverified,
         "reference_images": [{"data": base64.b64encode(p.read_bytes()).decode()} for p in (reference or [])],
         "engine_options": {k: v for k, v in {"steps": steps, "guidance": guidance}.items() if v is not None},
-        "processing": {"outline": outline, "seamless": seamless, "dither": dither},
+        "processing": {"outline": outline, "seamless": seamless, "dither": dither, "pixel_scale": pixel_size},
     }
     with _client(url) as c:
         acc = check(c.post("/api/v1/generate", json=body))

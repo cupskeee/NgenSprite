@@ -19,6 +19,8 @@ export interface OutputContract {
   removeBackground: boolean | null;
   frames: number;
   columns: number;
+  /** Each art pixel becomes pixelScale x pixelScale output pixels (final nearest-neighbour upscale). */
+  pixelScale: number;
 }
 
 export const cols = (c: OutputContract) => c.columns || c.frames;
@@ -41,6 +43,7 @@ interface ReqLike {
     dither?: string;
     seamless?: boolean;
     remove_background?: boolean | null;
+    pixel_scale?: number;
   };
 }
 
@@ -60,6 +63,7 @@ export function contractFromRequest(req: ReqLike): OutputContract {
     removeBackground: p.remove_background ?? null,
     frames: req.frames ?? 1,
     columns: 0,
+    pixelScale: Math.max(1, p.pixel_scale ?? 1),
   };
 }
 
@@ -97,6 +101,19 @@ function quantizeStage(img: Img, c: OutputContract, seed: number, res: ProcessRe
 }
 
 export function processImage(src: Img, c: OutputContract, seed = 0, native = false, autoSize = false): ProcessResult {
+  const ps = Math.max(1, c.pixelScale ?? 1);
+  if (ps > 1) {
+    // Snap, quantize and clean at the true art grid, then scale each art pixel to ps x ps (mirrors pipeline.py).
+    const art: OutputContract = { ...c, width: Math.max(1, Math.floor(c.width / ps)), height: Math.max(1, Math.floor(c.height / ps)), pixelScale: 1 };
+    const r = processImage(src, art, seed, native, autoSize);
+    if (autoSize) {
+      c.width = art.width * ps;
+      c.height = art.height * ps;
+    }
+    r.image = upscale(r.image, ps);
+    r.stages.push(`pixel-scale:x${ps}`);
+    return r;
+  }
   const res: ProcessResult = { image: src, stages: [], grid: null, palette: null, notes: [] };
   let img = cloneImg(src);
   let { w, h } = img;

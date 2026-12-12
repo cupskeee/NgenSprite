@@ -3,7 +3,7 @@ import type { ValidationCheck, ValidationReport } from '../../../api/types.gen';
 import { cleanAlpha } from './background';
 import { frameConsistency, splitSheet, tileContinuity } from './effects';
 import { detectGrid, downsampleBlocks, isNative, isSingleColorPerCell } from './grid';
-import { type Img, cloneImg, uniqueOpaqueColors } from './image';
+import { type Img, cloneImg, uniqueOpaqueColors, upscale } from './image';
 import { mapToPalette, quantize } from './palette';
 import { decodePng, encodePng } from './png';
 import { type OutputContract, colorLimit, totalH, totalW } from './pipeline';
@@ -15,7 +15,33 @@ type Check = ValidationCheck;
 /** The generated contract types `value` (pydantic Any) as an object; it carries any JSON value. */
 const v = (x: unknown) => x as ValidationCheck['value'];
 
+/** Every ps-th pixel: the art grid of an exact ps x ps scale-up. */
+function sampleEvery(im: Img, ps: number): Img {
+  const w = Math.floor(im.w / ps);
+  const h = Math.floor(im.h / ps);
+  const d = new Uint8Array(w * h * 4);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) d.set(im.d.subarray(((y * ps) * im.w + x * ps) * 4, ((y * ps) * im.w + x * ps) * 4 + 4), (y * w + x) * 4);
+  return { w, h, d };
+}
+
+/** For pixelScale > 1: the art-resolution image and contract, plus the check that the scale-up is exact. */
+function artView(img: Img, c: OutputContract): [Img, OutputContract, Check] | null {
+  const ps = Math.max(1, c.pixelScale ?? 1);
+  if (ps <= 1) return null;
+  const exact = img.h % ps === 0 && img.w % ps === 0 && isSingleColorPerCell(img, ps);
+  const check: Check = { name: 'pixel_scale', passed: exact, severity: 'error', value: v(ps),
+    detail: exact ? `each art pixel is exactly ${ps}x${ps}` : `not an exact ${ps}x scale-up of the art grid` };
+  return [sampleEvery(img, ps), { ...c, width: Math.floor(c.width / ps), height: Math.floor(c.height / ps), pixelScale: 1 }, check];
+}
+
 export function validate(img: Img, c: OutputContract, assetType?: string | null): ValidationReport {
+  const art = artView(img, c);
+  if (art) {
+    const rep = validate(art[0], art[1], assetType);
+    rep.checks.unshift(art[2]);
+    rep.compliant = rep.compliant && art[2].passed;
+    return rep;
+  }
   const checks: Check[] = [];
   const metrics: Record<string, number> = {};
   const { w, h } = img;
@@ -143,6 +169,17 @@ export function repair(img: Img, c: OutputContract, report: ValidationReport, se
 
 export function validateAndRepair(img: Img, c: OutputContract, assetType?: string | null, allowRepair = true,
   seed = 0): [Img, ValidationReport] {
+  const art = artView(img, c);
+  if (art) {
+    const ps = c.pixelScale;
+    const [fixedArt, rep] = validateAndRepair(art[0], art[1], assetType, allowRepair, seed);
+    if (!rep.repaired) return [img, validate(img, c, assetType)];
+    const fixed = upscale(fixedArt, ps);
+    const out = validate(fixed, c, assetType);
+    out.repaired = true;
+    out.warnings = [...(rep.warnings ?? []), ...(out.warnings ?? [])];
+    return [fixed, out];
+  }
   const report = validate(img, c, assetType);
   if (report.compliant || !allowRepair) return [img, report];
   const fixed = repair(img, c, report, seed);

@@ -6,7 +6,7 @@ sources skip grid reconstruction entirely.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 import numpy as np
 
@@ -31,6 +31,8 @@ class OutputContract:
     remove_background: bool | None = None
     frames: int = 1
     columns: int = 0
+    pixel_scale: int = 1
+    """Each art pixel becomes pixel_scale x pixel_scale output pixels (final nearest-neighbour upscale)."""
     fit_subject: bool = False
     """Crop diffusion outputs to the isolated subject before downsampling (single-object sprites)."""
     """Sheet layout for multi-frame outputs (0 = all frames in one row)."""
@@ -72,6 +74,7 @@ class OutputContract:
             seamless=p.seamless,
             remove_background=p.remove_background,
             frames=getattr(req, "frames", 1),
+            pixel_scale=int(getattr(p, "pixel_scale", 1) or 1),
         )
 
 
@@ -145,6 +148,16 @@ def process(
 ) -> ProcessResult:
     """Run the pipeline. ``native`` marks sources already at logical resolution (procedural,
     LiliPixel); ``auto_size`` lets grid detection choose the output size (image conversion)."""
+    ps = max(1, int(c.pixel_scale or 1))
+    if ps > 1:
+        # Snap, quantize and clean at the true art grid, then scale each art pixel to ps x ps.
+        art = replace(c, width=max(1, c.width // ps), height=max(1, c.height // ps), pixel_scale=1)
+        res = process(src, art, seed=seed, native=native, auto_size=auto_size)
+        if auto_size:
+            c.width, c.height = art.width * ps, art.height * ps
+        res.image = np.repeat(np.repeat(res.image, ps, 0), ps, 1)
+        res.stages.append(f"pixel-scale:x{ps}")
+        return res
     res = ProcessResult(image=src)
     img = src.astype(np.uint8, copy=True)
     h, w = img.shape[:2]

@@ -34,6 +34,12 @@ export const QUICK_SUITE: Partial<GenerateRequest>[] = [
 
 type Req = Required<Pick<GenerateRequest, 'prompt' | 'asset_type' | 'width' | 'height' | 'transparent_background' | 'variants' | 'mode' | 'frames' | 'project' | 'reference_strength' | 'allow_unverified'>> & GenerateRequest;
 
+/** The request at art resolution (what engines generate) when processing.pixel_scale > 1. */
+export function artRequest<T extends { width: number; height: number; processing?: unknown }>(req: T): T {
+  const ps = (req.processing as { pixel_scale?: number } | undefined)?.pixel_scale ?? 1;
+  return ps > 1 ? { ...req, width: Math.floor(req.width / ps), height: Math.floor(req.height / ps) } : req;
+}
+
 /** Apply the same defaults and limits as the pydantic GenerateRequest. */
 export function normalizeGenerate(r: Partial<GenerateRequest>): Req {
   const req = {
@@ -54,6 +60,9 @@ export function normalizeGenerate(r: Partial<GenerateRequest>): Req {
   if (req.palette) for (const c of req.palette) if (!/^#?[0-9a-fA-F]{6}$/.test(c)) bad(`invalid colour ${c}`);
   if (!['auto', 'fast', 'quality', 'precision', 'consistency', 'custom'].includes(req.mode)) bad('invalid mode');
   if (!Number.isInteger(req.frames) || req.frames < 1 || req.frames > 32) bad('frames must be 1..32');
+  const ps = (req.processing as { pixel_scale?: number } | undefined)?.pixel_scale ?? 1;
+  if (!Number.isInteger(ps) || ps < 1 || ps > 16) bad('pixel_scale must be 1..16');
+  if (ps > 1 && (req.width % ps || req.height % ps)) bad(`width and height must be multiples of the pixel size (${ps})`);
   Store.checkProject(req.project);
   if (req.asset_type === 'animation' && req.frames < 2) req.frames = 4;
   if (req.palette) req.palette = req.palette.map((c) => '#' + c.replace('#', '').toLowerCase());
@@ -169,7 +178,7 @@ export class JobRunner {
     const dup = await this.idempotent(req, hash);
     if (dup) return dup;
     if (this.queued() >= LIMITS.max_queue) throw new JobError('queue_full', 'the job queue is full; retry later', 429);
-    const choice = await this.choose(req);
+    const choice = await this.choose(artRequest(req)); // engines are chosen for the art size
     const job = newJob('generate', req as unknown as Record<string, unknown>, req.idempotency_key ?? null);
     job.engine = choice.engine;
     job.device = choice.device;
@@ -478,7 +487,7 @@ export class JobRunner {
     const engine = job.engine ?? 'procedural';
     const base = req.seed != null ? req.seed : crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
     const seeds = Array.from({ length: req.variants }, (_, i) => (base + i) >>> 0);
-    const out = await this.infer(job, engine, req, seeds, 0, 0.9);
+    const out = await this.infer(job, engine, artRequest(req), seeds, 0, 0.9); // generate at the art size
     job.stage = 'post-processing';
     job.progress = 0.92;
     await this.save(job);

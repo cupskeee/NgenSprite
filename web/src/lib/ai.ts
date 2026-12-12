@@ -39,8 +39,9 @@ export function measurement(engine: EngineSummary | undefined, jobs: Record<stri
     .filter((j) => j.kind === 'generate' && j.status === 'succeeded' && j.engine === engine.id && jobSeconds(j)
       && j.attempts <= 1 && !(j.fallbacks ?? []).some((f) => /re-queued|resuming/.test(f)))
     .map((j) => {
-      const r = (j.request ?? {}) as { width?: number; height?: number; variants?: number };
-      return { side: Math.max(r.width ?? 32, r.height ?? 32), per: (jobSeconds(j) as number) / Math.max(1, r.variants ?? 1), at: j.finished_at ?? '' };
+      const r = (j.request ?? {}) as { width?: number; height?: number; variants?: number; processing?: { pixel_scale?: number } };
+      const rps = Math.max(1, r.processing?.pixel_scale ?? 1); // measured at the art size the engine generated
+      return { side: Math.max(r.width ?? 32, r.height ?? 32) / rps, per: (jobSeconds(j) as number) / Math.max(1, r.variants ?? 1), at: j.finished_at ?? '' };
     })
     // Time grows steeply with size (larger renders), so only nearby sizes count as an estimate.
     .filter((m) => m.side * 1.5 >= size && m.side <= size * 1.5)

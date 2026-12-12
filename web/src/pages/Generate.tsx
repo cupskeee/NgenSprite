@@ -41,6 +41,7 @@ export function GeneratePage() {
   const [transparent, setTransparent] = useState(true);
   const [seed, setSeed] = useState<number | ''>('');
   const [variants, setVariants] = useState(4);
+  const [ps, setPsState] = useState(1); // pixel size: each art pixel becomes ps x ps output pixels
   const [mode, setMode] = useState('auto');
   const [choice, setChoiceState] = useState<Choice | null>(() => (localStorage.getItem(CHOICE_KEY) as Choice | null) ?? null);
   const [aiId, setAiId] = useState('');
@@ -80,9 +81,16 @@ export function GeneratePage() {
   const failedAi = effChoice === 'ai' && !!ai?.installed && qual === 'failed';
   const f = target?.features ?? {};
   const refs: Ref[] = [...referenceIds.map((id) => ({ key: id, label: id.slice(-6), asset_id: id })), ...uploads];
-  const sizes = effChoice === 'ai' ? engineSizes(ai) : null;
+  const sizes = effChoice === 'ai' ? engineSizes(ai) : null; // art sizes the AI engine makes
   const types = effChoice === 'ai' && ai ? ai.asset_types : caps?.asset_types ?? Object.keys(ASSET_LABELS);
-  const side = Math.max(w, h);
+  const side = Math.max(w, h) / ps; // art size: what the engine actually generates
+  const maxDim = caps?.limits.max_dimension ?? 512;
+  const chipSizes = (sizes ?? SIZES).map((s) => s * ps).filter((s) => s <= maxDim);
+  const setPs = (n: number) => {
+    setPsState(n);
+    setW((x) => Math.max(n, Math.round(x / n) * n));
+    setH((x) => Math.max(n, Math.round(x / n) * n));
+  };
   const perImage = secondsPerImage(target, jobs, side);
   const est = effChoice === 'auto' ? null : estimateLabel(perImage === null ? null : perImage * variants * (assetType === 'animation' ? frames : 1));
 
@@ -91,10 +99,10 @@ export function GeneratePage() {
     if (effChoice !== 'ai' || !ai) return;
     if (!ai.asset_types.includes(assetType)) setAssetType(ai.asset_types[0]);
     const ok = engineSizes(ai) ?? [];
-    if (ok.length && (!ok.includes(w) || !ok.includes(h))) {
+    if (ok.length && (!ok.includes(w / ps) || !ok.includes(h / ps))) {
       const s = ok.reduce((best, x) => (Math.abs(x - side) < Math.abs(best - side) ? x : best), ok[0]);
-      setW(s);
-      setH(s);
+      setW(s * ps);
+      setH(s * ps);
     }
   }, [effChoice, ai?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -106,9 +114,10 @@ export function GeneratePage() {
 
   const problems: string[] = [];
   if (!prompt.trim()) problems.push('Describe what to make.');
+  if (ps > 1 && (w % ps || h % ps)) problems.push(`With pixel size ${ps}×, width and height must be multiples of ${ps}.`);
   if (effChoice === 'ai' && ai) {
-    if (sizes && (!sizes.includes(w) || !sizes.includes(h)) && ai.resolutions.sizes?.length) problems.push(`${shortName(ai)} makes ${sizes.join(', ')} px squares. Pick one of those sizes, or switch to Procedural.`);
-    else if (side > (ai.resolutions.max ?? 512)) problems.push(`${shortName(ai)} goes up to ${ai.resolutions.max} px. Pick a smaller size, or switch to Procedural.`);
+    if (sizes && (!sizes.includes(w / ps) || !sizes.includes(h / ps)) && ai.resolutions.sizes?.length) problems.push(`${shortName(ai)} makes ${sizes.map((s) => s * ps).join(', ')} px squares at pixel size ${ps}×. Pick one of those sizes, or switch to Procedural.`);
+    else if (side > (ai.resolutions.max ?? 512)) problems.push(`${shortName(ai)} draws art up to ${ai.resolutions.max} px; this is ${side} px of art. Pick a smaller size or a bigger pixel size.`);
     if (refs.length && !ai.features.reference) problems.push(`${shortName(ai)} can’t follow reference images. Remove them under More options.`);
     if (failedAi && !runAnyway) problems.push(`${shortName(ai)} failed its benchmark on this device. Tick “Run anyway” under More options to try it.`);
   }
@@ -131,7 +140,7 @@ export function GeneratePage() {
         steps: steps === '' ? null : Number(steps), guidance: guidance === '' ? null : Number(guidance),
         negative_prompt: f.negative_prompt && negative ? negative : null,
       } : {},
-      processing: { outline, dither: dither as 'none', seamless, alpha_mode: 'binary', repair: true },
+      processing: { outline, dither: dither as 'none', seamless, alpha_mode: 'binary', repair: true, pixel_scale: ps },
       // Choosing the AI engine explicitly is consent to run it before it has been benchmarked here;
       // the job records that it ran an untested configuration.
       project, allow_unverified: untestedAi || runAnyway,
@@ -215,7 +224,7 @@ export function GeneratePage() {
         <div className="field">
           <span className="field-label">Size</span>
           <div className="row wrap gap-s" role="group" aria-label="Size presets">
-            {(sizes ?? SIZES.slice(0, 6)).map((s) => (
+            {chipSizes.map((s) => (
               <button type="button" key={s} className={cx('chip', w === s && h === s && 'on')} aria-pressed={w === s && h === s} onClick={() => { setW(s); setH(s); }} aria-label={`Size ${s} by ${s}`}>{s}²</button>
             ))}
           </div>
@@ -230,7 +239,18 @@ export function GeneratePage() {
           <Field label="Variants">
             <input type="number" min={1} max={caps?.limits.max_variants ?? 16} value={variants} onChange={(e) => setVariants(Number(e.target.value))} />
           </Field>
-          <datalist id="sizes">{(sizes ?? SIZES).map((s) => <option key={s} value={s} />)}</datalist>
+          <datalist id="sizes">{chipSizes.map((s) => <option key={s} value={s} />)}</datalist>
+        </div>
+        <div className="field">
+          <span className="field-label" id="pixel-size-label">Pixel size</span>
+          <div className="segmented" role="radiogroup" aria-labelledby="pixel-size-label">
+            {[1, 2, 4, 8].map((n) => (
+              <button type="button" role="radio" key={n} aria-checked={ps === n} className={cx(ps === n && 'on')} onClick={() => setPs(n)}>{n}×</button>
+            ))}
+          </div>
+          <span className="field-hint">{ps === 1
+            ? 'Each output pixel is one art pixel.'
+            : `Each art pixel is ${ps}×${ps} output pixels: ${w}×${h} shows ${w / ps}×${h / ps} pixel art, crisp at large sizes and much faster to generate.`}</span>
         </div>
         {assetType === 'animation' && (
           <Field label="Frames"><input type="number" min={2} max={32} value={frames} onChange={(e) => setFrames(Number(e.target.value))} /></Field>

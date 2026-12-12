@@ -79,6 +79,7 @@ export type Seamless = boolean;
 export type RemoveBackground = boolean | null;
 export type AlphaMode1 = "binary" | "graded";
 export type Repair = boolean;
+export type PixelScale = number;
 export type TransparentBackground = boolean;
 export type ValidateOnly = boolean;
 export type Project2 = string;
@@ -337,6 +338,7 @@ export interface ProcessingOptions {
   remove_background?: RemoveBackground;
   alpha_mode?: AlphaMode1;
   repair?: Repair;
+  pixel_scale?: PixelScale;
 }
 /**
  * Engine-specific controls. Each engine advertises which of these it supports.

@@ -447,7 +447,8 @@ class EngineService:
         hw = await asyncio.to_thread(self.hardware.report)
         profile = self.prefs.data.get("profile") or "max"
         try:
-            return self.selector.choose(req, hw, self.installed_ids(), profile, self.settings.device)
+            # engines are chosen for the art size (output size / pixel_scale)
+            return self.selector.choose(req.art_request(), hw, self.installed_ids(), profile, self.settings.device)
         except EngineError as e:
             raise ServiceError(e.code, e.message + (f" (alternatives: {', '.join(e.alternatives)})"
                                                     if e.alternatives else ""), 422) from e
@@ -611,7 +612,7 @@ class EngineService:
         seeds = [(base_seed + i) & 0xFFFFFFFF for i in range(req.variants)]
         ad = self._translator(engine_id)
         try:
-            task = ad.translate(req, seeds, refs, variant=variant)
+            task = ad.translate(req.art_request(), seeds, refs, variant=variant)
         except EngineError as e:
             raise ServiceError(e.code, e.message) from e
         progress = self._progress_cb(job, 0.0, 0.9)

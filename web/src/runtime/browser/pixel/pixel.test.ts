@@ -150,3 +150,32 @@ describe('frames, outline, background', () => {
     expect(removed2).toBe(true);
   });
 });
+
+describe('pixel size (processing.pixel_scale)', () => {
+  // 'diffusion-like' render: 8x8 colour blocks with softened block edges, no exact grid
+  const softRender = (side: number, cell: number): Img => {
+    const im = newImg(side, side);
+    let s = 7;
+    const rnd = () => ((s = (s * 1103515245 + 12345) & 0x7fffffff) % 256);
+    const n = side / cell;
+    const art = Array.from({ length: n * n }, () => [rnd(), rnd(), rnd()]);
+    for (let y = 0; y < side; y++) for (let x = 0; x < side; x++) {
+      const [r, g, b] = art[Math.floor(y / cell) * n + Math.floor(x / cell)];
+      const edge = x % cell === 0 || y % cell === 0 ? 0.85 : 1;
+      im.d.set([r * edge, g * edge, b * edge, 255], (y * side + x) * 4);
+    }
+    return im;
+  };
+
+  it('snaps at the art grid and scales each art pixel exactly', () => {
+    const c = contractFromRequest({ width: 512, height: 512, max_colors: 16, transparent_background: false, processing: { pixel_scale: 4 } });
+    const res = processImage(softRender(1024, 8), c, 1);
+    expect([res.image.w, res.image.h]).toEqual([512, 512]);
+    expect(res.stages).toContain('pixel-scale:x4');
+    const rep = validate(res.image, c);
+    expect(rep.compliant).toBe(true);
+    expect(rep.checks[0]).toMatchObject({ name: 'pixel_scale', passed: true });
+    const plain = contractFromRequest({ width: 512, height: 512, max_colors: 16, transparent_background: false });
+    expect(validate(res.image, plain).compliant).toBe(false); // undeclared up-scale stays an error
+  });
+});

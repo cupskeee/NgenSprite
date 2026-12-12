@@ -101,6 +101,9 @@ class ProcessingOptions(Strict):
     alpha_mode: AlphaMode = AlphaMode.binary
     repair: bool = True
     """Run a repair pass when technical validation fails."""
+    pixel_scale: int = Field(default=1, ge=1, le=16)
+    """Each art pixel becomes pixel_scale x pixel_scale output pixels: the engine generates (and the pipeline
+    snaps and quantizes) at width/pixel_scale x height/pixel_scale, then scales up with nearest neighbour."""
 
     @field_validator("outline_color")
     @classmethod
@@ -157,6 +160,20 @@ class GenerateRequest(Strict):
             raise ValueError("project names use letters, digits, space, '_', '.', '-' (max 64)")
         return v
 
+
+    @model_validator(mode="after")
+    def _pixel_scale_divides(self) -> GenerateRequest:
+        ps = self.processing.pixel_scale
+        if ps > 1 and (self.width % ps or self.height % ps):
+            raise ValueError(f"width and height must be multiples of the pixel size ({ps})")
+        return self
+
+    def art_request(self) -> GenerateRequest:
+        """The request at art resolution (what engines generate) when pixel_scale > 1."""
+        ps = self.processing.pixel_scale
+        if ps <= 1:
+            return self
+        return self.model_copy(update={"width": self.width // ps, "height": self.height // ps})
 
 class ConvertRequest(Strict):
     image: ImageRef
