@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import contextlib
 import gc
-import resource
 import sys
 from collections.abc import Iterator
 from typing import Any
@@ -63,7 +62,13 @@ class MemoryTracker:
                 v = int(torch.mps.driver_allocated_memory())
             elif self.device.startswith("xpu"):
                 v = torch.xpu.max_memory_allocated(self.device)
+            elif sys.platform == "win32":  # no `resource` module on Windows: peak working set instead
+                import psutil
+
+                v = psutil.Process().memory_info().peak_wset
             else:
+                import resource
+
                 ru = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
                 v = ru if sys.platform == "darwin" else ru * 1024
         except Exception:
