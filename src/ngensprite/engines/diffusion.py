@@ -21,6 +21,36 @@ TYPE_HINTS = {
     "tile": "seamless tileable texture, top-down", "environment": "game background scene, wide landscape",
 }
 
+# Sentence-prompt nouns for subject assets (FLUX.2 klein): what the model is asked to draw.
+SUBJECT_NOUNS = {
+    "sprite": "sprite", "character": "character sprite, front view", "object": "object sprite",
+    "item": "inventory item icon", "icon": "icon",
+}
+
+
+def sized_subject_prompt(tag: str, req: Any) -> str:
+    """Size-aware sentence prompt for subject assets on natural-language models.
+
+    Naming the art grid ("a 32x32 pixel art sprite") and asking for a frame-filling, readable silhouette fixed
+    framing and readability in a Sprite Fusion A/B test (FLUX, 2026-12-13); it does not change how
+    chunky the LoRA draws pixels. `tag` is the LoRA trigger sentence (e.g. "PXART4.")."""
+    at = req.asset_type.value
+    subject = req.prompt.strip() or "a simple object"
+    whole = "Full body" if at in ("sprite", "character") else "The whole object"
+    s = [f"{tag} A {req.width}x{req.height} pixel art {SUBJECT_NOUNS[at]} of {subject}"
+         + (f", in {req.style} style" if req.style else "") + ".",
+         f"{whole}, fills the frame, clear silhouette, chunky readable pixels, detailed shading."]
+    if req.max_colors and req.max_colors <= 16:
+        s.append("Limited flat color palette.")
+    s.append("Centered on a plain solid background." if req.transparent_background else "Centered.")
+    return " ".join(s)
+
+
+def trigger_tag(trigger: str) -> str:
+    """The trigger's first sentence: "PXART4. A pixel art of" -> "PXART4."."""
+    head = trigger.strip().split(". ", 1)[0]
+    return head if head.endswith(".") else head + "."
+
 
 class DiffusersAdapter(EngineAdapter):
     pipeline_cls: str = ""
@@ -397,6 +427,8 @@ class Flux2Adapter(DiffusersAdapter):
 
     def build_prompt(self, req: Any) -> str:
         trig = self.manifest.defaults.get("trigger", "PXART4. A pixel art of")
+        if req.asset_type.value in SUBJECT_NOUNS:
+            return sized_subject_prompt(trigger_tag(trig), req)
         hint = TYPE_HINTS.get(req.asset_type.value, "game sprite")
         subject = req.prompt.strip() or "a simple object"
         extra = []
@@ -427,4 +459,6 @@ class ZImageAdapter(DiffusersAdapter):
     mlx_model = "zimage"
     lora_file = "pixel_art_style_z_image_turbo.safetensors"
     supports_negative = False
+    # No sized_subject_prompt here: on Z-Image Turbo it made sprites noisier and broke silhouettes (3-prompt
+    # A/B vs Sprite Fusion, 2026-12-13), while the comma-list prompt stays clean.
 

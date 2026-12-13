@@ -88,3 +88,20 @@ def test_zimage_small_art_renders_at_512_unless_quality():
     q = a.translate(GenerateRequest(prompt="potion", asset_type="item", width=64, height=64, mode="quality",
                                     engine="z-image-turbo-pixel", transparent_background=False), [1], variant="mlx-q8")
     assert (q.gen_width, q.gen_height) == (1024, 1024)
+
+
+def test_subject_prompts_name_the_art_grid_and_ask_for_a_readable_silhouette(flux):
+    from ngensprite.engines.diffusion import ZImageAdapter
+
+    zi = ZImageAdapter.__new__(ZImageAdapter)
+    zi.manifest = Registry.load().get("z-image-turbo-pixel")
+    cat = GenerateRequest(prompt="a black cat", asset_type="sprite", width=32, height=32,
+                          engine="flux2-klein-4b-pixel", transparent_background=True)
+    assert adapter(flux).build_prompt(cat) == (
+        "PXART4. A 32x32 pixel art sprite of a black cat. Full body, fills the frame, clear silhouette, "
+        "chunky readable pixels, detailed shading. Centered on a plain solid background.")
+    assert zi.build_prompt(cat).startswith("Pixel art style., a single a black cat")  # Z-Image keeps the comma list
+    item = adapter(flux).build_prompt(req(64))
+    assert "64x64 pixel art inventory item icon of red potion" in item and "The whole object" in item
+    tile = GenerateRequest(prompt="grass", asset_type="tile", width=32, height=32, engine="flux2-klein-4b-pixel")
+    assert "32x32" not in adapter(flux).build_prompt(tile) and "32x32" not in zi.build_prompt(tile)
