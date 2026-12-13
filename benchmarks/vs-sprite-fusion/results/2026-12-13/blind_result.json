@@ -1,0 +1,83 @@
+{
+ "picks": {
+  "1": "A",
+  "2": "B",
+  "3": "B",
+  "4": "B",
+  "5": "C",
+  "6": "C",
+  "7": "B/C",
+  "8": "B",
+  "9": "C",
+  "10": "C",
+  "11": "B",
+  "12": "B/C"
+ },
+ "wins": {
+  "Sprite Fusion": 10.0,
+  "Z-Image Turbo": 0.5,
+  "FLUX.2 klein": 1.5
+ },
+ "key": {
+  "1": {
+   "A": "Sprite Fusion",
+   "B": "Z-Image Turbo",
+   "C": "FLUX.2 klein"
+  },
+  "2": {
+   "A": "FLUX.2 klein",
+   "B": "Sprite Fusion",
+   "C": "Z-Image Turbo"
+  },
+  "3": {
+   "A": "FLUX.2 klein",
+   "B": "Sprite Fusion",
+   "C": "Z-Image Turbo"
+  },
+  "4": {
+   "A": "FLUX.2 klein",
+   "B": "Sprite Fusion",
+   "C": "Z-Image Turbo"
+  },
+  "5": {
+   "A": "FLUX.2 klein",
+   "B": "Z-Image Turbo",
+   "C": "Sprite Fusion"
+  },
+  "6": {
+   "A": "FLUX.2 klein",
+   "B": "Z-Image Turbo",
+   "C": "Sprite Fusion"
+  },
+  "7": {
+   "A": "FLUX.2 klein",
+   "B": "Sprite Fusion",
+   "C": "Z-Image Turbo"
+  },
+  "8": {
+   "A": "Sprite Fusion",
+   "B": "FLUX.2 klein",
+   "C": "Z-Image Turbo"
+  },
+  "9": {
+   "A": "Z-Image Turbo",
+   "B": "FLUX.2 klein",
+   "C": "Sprite Fusion"
+  },
+  "10": {
+   "A": "FLUX.2 klein",
+   "B": "Z-Image Turbo",
+   "C": "Sprite Fusion"
+  },
+  "11": {
+   "A": "Z-Image Turbo",
+   "B": "Sprite Fusion",
+   "C": "FLUX.2 klein"
+  },
+  "12": {
+   "A": "Z-Image Turbo",
+   "B": "FLUX.2 klein",
+   "C": "Sprite Fusion"
+  }
+ }
+}

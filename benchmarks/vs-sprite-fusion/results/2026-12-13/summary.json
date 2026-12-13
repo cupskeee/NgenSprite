@@ -1,0 +1,27 @@
+{
+ "Sprite Fusion": {
+  "images": 12,
+  "declared_size": "7/12",
+  "compliant": "7/12",
+  "transparent": "12/12",
+  "colours_median": 863
+ },
+ "FLUX.2 klein": {
+  "images": 48,
+  "declared_size": "48/48",
+  "compliant": "48/48",
+  "transparent": "48/48",
+  "colours_median": 80,
+  "seconds_per_image_median": 8.1,
+  "failed_jobs": 0
+ },
+ "Z-Image Turbo": {
+  "images": 48,
+  "declared_size": "48/48",
+  "compliant": "48/48",
+  "transparent": "48/48",
+  "colours_median": 72,
+  "seconds_per_image_median": 18.4,
+  "failed_jobs": 0
+ }
+}
