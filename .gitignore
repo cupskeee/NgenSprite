@@ -40,3 +40,6 @@ workspace/
 .DS_Store
 .idea/
 .vscode/
+
+# Sprite Fusion benchmark: their images, our outputs, blind sheet and key stay local
+benchmarks/vs-sprite-fusion/data/

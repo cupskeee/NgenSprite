@@ -114,3 +114,34 @@ Notes:
 - Multithreading requires cross-origin isolation. The engine and `vite preview` send
   `Cross-Origin-Opener-Policy: same-origin` and `Cross-Origin-Embedder-Policy: require-corp`.
   Static hosts must send the same headers, or WASM runs single-threaded (about 7× slower).
+
+## 2026-12-13 — Blind test vs Sprite Fusion, Apple M4 Pro
+
+Visual quality against [Sprite Fusion](https://www.spritefusion.com/pixel-art-gallery), a paid generator, on 12
+prompts from its public gallery (6 at 32×32, 6 at 64×64). Harness, method and prompts:
+[`benchmarks/vs-sprite-fusion/`](../benchmarks/vs-sprite-fusion/); raw numbers in its `results/2026-12-13/`.
+Sprite Fusion's images are not committed. NgenSprite ran on MLX 8-bit, seed 1000, 4 variants, asset type
+`sprite`, transparent, uncapped colours, **before** the size-aware FLUX prompt below was adopted.
+
+| | Blind picks (12 rows, 1 judge) | At declared size | Compliant | Median colours | s/image |
+|---|---|---|---|---|---|
+| Sprite Fusion (gallery image) | **10** | 7/12 | 7/12 | 863 | not published |
+| FLUX.2 klein (first seed) | 1.5 | 48/48 | 48/48 | 80 | 8.1 |
+| Z-Image Turbo (first seed) | 0.5 | 48/48 | 48/48 | 72 | 18.4 |
+
+- **Sprite Fusion wins clearly on visual quality.** The judge's diagnosis: the local models "look like a
+  photorealistic image scaled down extremely", while Sprite Fusion "fits more detail on a small frame".
+- Sprite Fusion's "64×64" gallery images are often 65–68 px and use hundreds of colours, so they fail
+  NgenSprite's technical contract; ours always meet it. That is a contract difference, not a quality win.
+- One judge and 12 rows: a direction, not a precise score.
+
+Follow-up tests (3 prompts: a 32 px cat, a 32 px frog wizard, a 64 px samurai; seed 1000, 512 render):
+- **Size-aware prompt** ("A 32x32 pixel art sprite of … Full body, fills the frame, clear silhouette, chunky
+  readable pixels, detailed shading") improves framing and readability on FLUX.2 klein; now the default for
+  subject assets. On Z-Image Turbo it made sprites noisier and broke silhouettes, so Z-Image keeps its prompt.
+- **Render size does not fix chunkiness:** FLUX's pixel LoRA draws art pixels about 4 rendered px wide at any
+  render size, so a 32 px target would need a ~128 px render to land 1:1. Naming the size in the prompt
+  changes framing only, not pixel size.
+- **Limbicnation/pixel-art-lora** (Apache-2.0, FLUX.2-klein-4B): produces noise on our base model in both
+  mflux and diffusers at its recommended strength; at 0.05 it barely changes the output. Not usable as is.
+- The remaining gap is the model's invention of detail (accessories, patterns, poses), not the pixel pipeline.
