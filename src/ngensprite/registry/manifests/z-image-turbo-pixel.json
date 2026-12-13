@@ -39,7 +39,9 @@
     "min": 8,
     "max": 1024,
     "sizes": [],
-    "working": 1024
+    "working": 1024,
+    "small_working": 512,
+    "small_max_side": 64
   },
   "features": {
     "txt2img": true,

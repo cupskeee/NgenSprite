@@ -51,7 +51,9 @@ and versions follow [Semantic Versioning](https://semver.org/). 0.x releases are
   (1024 px at 8x is 128-pixel art). Works for every engine in both runtimes; e.g. SD 1.5 makes 1024 px outputs
   in ~17 s/image, LiliPixel 64-pixel art at 512 px.
 - Z-Image Turbo on Apple's MLX runtime as well (8-bit), and a corrected memory estimate: its transformer is stored
-  in float32 on disk, so the old estimate wrongly marked it incompatible on 48 GB Macs.
+  in float32 on disk, so the old estimate wrongly marked it incompatible on 48 GB Macs. Small art (up to 64 px)
+  renders at 512 instead of 1024 unless Quality mode is chosen (`resolutions.small_working`): 4x faster, so Z-Image
+  qualifies as Verified at 18.4 s/image on an M4 Pro (79.5 s before).
 - FLUX.2 klein on Apple's MLX runtime (Apple Silicon, `mlx` extra), decision D15. It renders FLUX outputs up
   to **1024 px** (2048x2048 renders) in ~18 GB, where PyTorch on Apple GPUs is capped at 512 px. Routing
   switches to it after FLUX's benchmark (measured 7.8 s/image on an M4 Pro); reference images keep using

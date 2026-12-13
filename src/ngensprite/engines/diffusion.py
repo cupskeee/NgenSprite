@@ -91,9 +91,14 @@ class DiffusersAdapter(EngineAdapter):
         top = max(working, v.max_working or 0) if v else working
         return min(int(self.manifest.resolutions.get("max", 256)), top // 2)
 
-    def working_size(self, w: int, h: int, variant: str | None = None) -> tuple[int, int]:
-        working = int(self.manifest.resolutions.get("working", 512))
+    def working_size(self, w: int, h: int, variant: str | None = None, quality: bool = False) -> tuple[int, int]:
+        res = self.manifest.resolutions
+        working = int(res.get("working", 512))
         side = max(w, h)
+        # Small art renders at the engine's small_working size (if any) unless Quality mode asks for the full
+        # working size: measured on Z-Image Turbo, a 512 render is ~4x faster than 1024 for 64 px sprites.
+        if res.get("small_working") and not quality and side <= int(res.get("small_max_side", 64)):
+            working = int(res["small_working"])
         v = self.manifest.variant(variant)
         # Large outputs render above the usual working size (2x2 rendered pixels per output pixel),
         # up to the variant's measured max_working.
@@ -140,7 +145,7 @@ class DiffusersAdapter(EngineAdapter):
         if req.asset_type.value in ("tileset", "animation"):
             raise Unsupported(f"{self.manifest.id} does not generate {req.asset_type.value} assets",
                               alternatives=["procedural"])
-        gw, gh = self.working_size(req.width, req.height, variant)
+        gw, gh = self.working_size(req.width, req.height, variant, quality=req.mode.value == "quality")
         d, eo = self.manifest.defaults, req.engine_options
         steps = eo.steps or d.get("steps", 25)
         if req.mode.value == "fast" and not eo.steps:

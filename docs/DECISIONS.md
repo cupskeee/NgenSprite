@@ -112,6 +112,10 @@ Each entry gives the affected requirement, the decision, the justification and i
 * Z-Image Turbo gets the same treatment (`mlx-q8` first, PyTorch `bf16` capped at a 1024 render). Its
   transformer is published in float32 (~25 GB on disk); the old 34 GB memory estimate assumed that size in
   memory and wrongly marked it incompatible on a 48 GB Mac. Estimates (MLX ~16 GB, PyTorch ~24 GB) are
-  provisional until its benchmark runs.
+  provisional until its benchmark runs. Measured after install: MLX 8-bit 12.2 GB peak.
+* `resolutions.small_working` lets an engine render small art (up to `small_max_side`, default 64 px) at a
+  smaller size unless the request uses Quality mode. Z-Image Turbo uses 512 (trained near 1024): ~18 s instead
+  of ~75 s per 64 px sprite; on two test seeds the 512 renders stayed clean pixel art but drifted more
+  (loud backgrounds, one stray detail), which a re-roll or Quality mode fixes.
 * Adding `mflux` resolves `huggingface-hub` to 1.x (mflux requires <2.0), which moves `transformers` from
   5.26 to 5.24.1 for all installs. The unit and real-model inference suites pass on these versions.

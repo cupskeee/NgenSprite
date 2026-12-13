@@ -74,3 +74,17 @@ def test_zimage_uses_mlx_when_installed_and_shares_the_render_limits():
     a = ZImageAdapter.__new__(ZImageAdapter)
     a.manifest = zi
     assert a.mlx_model == "zimage" and a.max_side("bf16") == 512 and a.max_side("mlx-q8") == 1024
+
+
+def test_zimage_small_art_renders_at_512_unless_quality():
+    zi = Registry.load().get("z-image-turbo-pixel")
+    from ngensprite.engines.diffusion import ZImageAdapter
+
+    a = ZImageAdapter.__new__(ZImageAdapter)
+    a.manifest = zi
+    assert a.working_size(64, 64, "mlx-q8") == (512, 512)  # small art: fast 512 render
+    assert a.working_size(64, 64, "mlx-q8", quality=True) == (1024, 1024)  # Quality: full 1024 render
+    assert a.working_size(128, 128, "mlx-q8") == (1024, 1024)  # larger art keeps the full working size
+    q = a.translate(GenerateRequest(prompt="potion", asset_type="item", width=64, height=64, mode="quality",
+                                    engine="z-image-turbo-pixel", transparent_background=False), [1], variant="mlx-q8")
+    assert (q.gen_width, q.gen_height) == (1024, 1024)
